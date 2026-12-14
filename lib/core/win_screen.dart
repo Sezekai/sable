@@ -40,10 +40,14 @@ class WinScreen {
 
   /// Sable's own top-level window.
   static int _ownWindow() {
-    final findEx = _user32.lookupFunction<IntPtr Function(IntPtr, IntPtr, Pointer<Utf16>, Pointer<Utf16>),
-        int Function(int, int, Pointer<Utf16>, Pointer<Utf16>)>('FindWindowExW');
+    final findEx = _user32
+        .lookupFunction<
+          IntPtr Function(IntPtr, IntPtr, Pointer<Utf16>, Pointer<Utf16>),
+          int Function(int, int, Pointer<Utf16>, Pointer<Utf16>)
+        >('FindWindowExW');
     final threadPid = _user32.lookupFunction<Uint32 Function(IntPtr, Pointer<Uint32>), int Function(int, Pointer<Uint32>)>(
-        'GetWindowThreadProcessId');
+      'GetWindowThreadProcessId',
+    );
     final cls = 'FLUTTER_RUNNER_WIN32_WINDOW'.toNativeUtf16();
     final out = calloc<Uint32>();
     try {
@@ -70,10 +74,13 @@ class WinScreen {
     try {
       final getCursorPos = _user32.lookupFunction<Int32 Function(Pointer<_Point>), int Function(Pointer<_Point>)>('GetCursorPos');
       final monitorFromPoint = _user32.lookupFunction<IntPtr Function(_Point, Uint32), int Function(_Point, int)>('MonitorFromPoint');
-      final getMonitorInfo = _user32.lookupFunction<Int32 Function(IntPtr, Pointer<_MonitorInfo>), int Function(int, Pointer<_MonitorInfo>)>(
-          'GetMonitorInfoW');
-      final setWindowPos = _user32.lookupFunction<Int32 Function(IntPtr, IntPtr, Int32, Int32, Int32, Int32, Uint32),
-          int Function(int, int, int, int, int, int, int)>('SetWindowPos');
+      final getMonitorInfo = _user32
+          .lookupFunction<Int32 Function(IntPtr, Pointer<_MonitorInfo>), int Function(int, Pointer<_MonitorInfo>)>('GetMonitorInfoW');
+      final setWindowPos = _user32
+          .lookupFunction<
+            Int32 Function(IntPtr, IntPtr, Int32, Int32, Int32, Int32, Uint32),
+            int Function(int, int, int, int, int, int, int)
+          >('SetWindowPos');
       if (getCursorPos(pt) == 0) return false;
       final mon = monitorFromPoint(pt.ref, 2 /* MONITOR_DEFAULTTONEAREST */);
       if (mon == 0) return false;

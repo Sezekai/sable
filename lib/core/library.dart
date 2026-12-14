@@ -346,8 +346,7 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
-  bool visible(Book b) =>
-      !b.missing && !b.outside && (Settings.I.showCollections || !b.collection) && !zipDupes.contains(b.id);
+  bool visible(Book b) => !b.missing && !b.outside && (Settings.I.showCollections || !b.collection) && !zipDupes.contains(b.id);
 
   /// Books inside a ZIP (or other archive) that are also there unpacked: only
   /// the unpacked file is shown. Matched by content, or by file name and size.
@@ -553,6 +552,7 @@ class Library extends ChangeNotifier {
     final all = volumes;
     return all[b.volumeKey] ?? all[_keyAlias[b.volumeKey]];
   }
+
   List<Volume>? seriesOf(Book b) => series[b.seriesKey];
 
   // ---------------- queries ----------------
@@ -1292,6 +1292,7 @@ class Covers extends ChangeNotifier {
   int version = 0;
 
   String fileForFp(String fp) => p.join(AppPaths.I.thumbs, '$fp.jpg');
+
   /// A cover picked by hand wins over the one made from the book.
   String fileFor(Book b) => fileForFp(b.userCover ?? b.fingerprint);
   String keyFor(Book b) => b.userCover ?? b.fingerprint;

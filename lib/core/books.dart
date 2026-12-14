@@ -74,7 +74,7 @@ List<(String, int)> zipBookEntries(String zipPath) {
     final arc = ZipDecoder().decodeStream(input);
     return [
       for (final f in arc.files)
-        if (f.isFile && bookExtensions.contains(p.extension(f.name).toLowerCase())) (f.name, f.size)
+        if (f.isFile && bookExtensions.contains(p.extension(f.name).toLowerCase())) (f.name, f.size),
     ];
   } finally {
     input.closeSync();
@@ -216,7 +216,7 @@ void _readEpub(BookInfo info, {String? path, Uint8List? bytes, required bool wit
     info.title = dc('title');
     final creators = [
       for (final e in meta.descendantElements)
-        if (e.name.local == 'creator' && e.innerText.trim().isNotEmpty) e
+        if (e.name.local == 'creator' && e.innerText.trim().isNotEmpty) e,
     ];
     // Prefer authors over illustrators and translators.
     final authors = creators.where((e) {
@@ -275,13 +275,17 @@ void _readEpub(BookInfo info, {String? path, Uint8List? bytes, required bool wit
     info.textBytes = total;
 
     if (withCover) {
-      XmlElement? coverItem = items.values.where((i) => (i.getAttribute('properties') ?? '').split(' ').contains('cover-image')).firstOrNull;
+      XmlElement? coverItem = items.values
+          .where((i) => (i.getAttribute('properties') ?? '').split(' ').contains('cover-image'))
+          .firstOrNull;
       if (coverItem == null) {
         final metaCover = meta.descendantElements.where((e) => e.getAttribute('name') == 'cover').firstOrNull?.getAttribute('content');
         if (metaCover != null) coverItem = items[metaCover] ?? items.values.where((i) => i.getAttribute('href') == metaCover).firstOrNull;
       }
       bool isImage(XmlElement i) => (i.getAttribute('media-type') ?? '').startsWith('image/');
-      coverItem ??= items.values.where((i) => isImage(i) && ((i.getAttribute('id') ?? '') + (i.getAttribute('href') ?? '')).toLowerCase().contains('cover')).firstOrNull;
+      coverItem ??= items.values
+          .where((i) => isImage(i) && ((i.getAttribute('id') ?? '') + (i.getAttribute('href') ?? '')).toLowerCase().contains('cover'))
+          .firstOrNull;
       coverItem ??= items.values.where(isImage).firstOrNull;
       final href = coverItem?.getAttribute('href');
       if (href != null) {
@@ -394,8 +398,7 @@ Uint8List? makeCoverJpg(Uint8List bytes) {
 /// BGRA pixels from the PDF engine to a cover JPG.
 Uint8List? coverFromBgra(Uint8List bgra, int width, int height) {
   try {
-    final im = img.Image.fromBytes(
-        width: width, height: height, bytes: bgra.buffer, numChannels: 4, order: img.ChannelOrder.bgra);
+    final im = img.Image.fromBytes(width: width, height: height, bytes: bgra.buffer, numChannels: 4, order: img.ChannelOrder.bgra);
     final small = im.width > 360 ? img.copyResize(im, width: 360, interpolation: img.Interpolation.average) : im;
     return img.encodeJpg(small, quality: 85);
   } catch (_) {

@@ -77,13 +77,10 @@ class SyncServer extends ChangeNotifier {
   void _save() {
     try {
       writeStringSafelySync(
-          _file,
-          const JsonEncoder.withIndent('  ').convert({
-            'enabled': enabled,
-            'pcId': pcId,
-            'code': code,
-            'phones': phones.map((x) => x.toJson()).toList(),
-          }));
+        _file,
+        const JsonEncoder.withIndent('  ')
+            .convert({'enabled': enabled, 'pcId': pcId, 'code': code, 'phones': phones.map((x) => x.toJson()).toList()}),
+      );
     } catch (_) {}
   }
 
@@ -161,7 +158,9 @@ class SyncServer extends ChangeNotifier {
         _udp?.send(reply, dg.address, dg.port);
       });
     } catch (e) {
-      AppLog.I.warn('The phone can\'t find this PC by itself (port $discoveryPort is busy: $e). It can still connect by typing the address.');
+      AppLog.I.warn(
+        'The phone can\'t find this PC by itself (port $discoveryPort is busy: $e). It can still connect by typing the address.',
+      );
     }
     notifyListeners();
   }
@@ -243,12 +242,7 @@ class SyncServer extends ChangeNotifier {
       ph.lastSeen = nowSec();
       switch (path) {
         case '/api/hello':
-          _send(res, {
-            'pc': Platform.localHostname,
-            'pcId': pcId,
-            'version': syncVersion,
-            'books': Library.I.books.length,
-          });
+          _send(res, {'pc': Platform.localHostname, 'pcId': pcId, 'version': syncVersion, 'books': Library.I.books.length});
         case '/api/sync':
           final m = await _json(req);
           final ops = ((m['ops'] as List?) ?? []).whereType<Map>().map((x) => x.cast<String, dynamic>()).toList();

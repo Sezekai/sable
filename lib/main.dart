@@ -22,6 +22,7 @@ import 'bench.dart';
 import 'core/parse.dart';
 import 'core/server.dart';
 import 'core/settings.dart';
+import 'core/updates.dart';
 import 'core/win_screen.dart';
 import 'core/sync_client.dart';
 import 'core/sync_server.dart';
@@ -32,7 +33,6 @@ import 'ui/reader_page.dart';
 import 'ui/extras_ui.dart';
 import 'ui/widgets.dart';
 
-const appVersion = String.fromEnvironment('SABLE_VERSION', defaultValue: 'dev');
 const _instancePort = 47641;
 final GlobalKey _shotKey = GlobalKey();
 
@@ -97,8 +97,10 @@ Future<void> main(List<String> args) async {
   final safeMode = unclean >= 2;
   if (unclean >= 1) _reportNativeCrash();
   if (safeMode) {
-    AppLog.I.warn('Sable didn\'t close properly twice in a row, so folder watching and background cover making '
-        'are off for this run. They come back next time Sable starts after closing normally.');
+    AppLog.I.warn(
+      'Sable didn\'t close properly twice in a row, so folder watching and background cover making '
+      'are off for this run. They come back next time Sable starts after closing normally.',
+    );
     Covers.I.safeMode = true;
   }
 
@@ -142,9 +144,11 @@ Future<void> main(List<String> args) async {
     // The phone app on a computer (for tests): a phone-shaped window.
     await windowManager.ensureInitialized();
     await windowManager.waitUntilReadyToShow(
-        const WindowOptions(size: Size(412, 892), title: 'Sable (phone)', backgroundColor: Colors.black), () async {
-      await windowManager.show();
-    });
+      const WindowOptions(size: Size(412, 892), title: 'Sable (phone)', backgroundColor: Colors.black),
+      () async {
+        await windowManager.show();
+      },
+    );
   }
   if (isDesktop) {
     await windowManager.ensureInitialized();
@@ -182,14 +186,17 @@ Future<void> main(List<String> args) async {
 
   instance?.listen((s) {
     final buf = <int>[];
-    s.listen(buf.addAll, onDone: () async {
-      // Brought back to the front as it was (minimised: back to how it was before).
-      if (await windowManager.isMinimized()) await windowManager.restore();
-      await windowManager.show();
-      await windowManager.focus();
-      final msg = utf8.decode(buf, allowMalformed: true);
-      if (msg.startsWith('open:')) unawaited(_openFile(msg.substring(5)));
-    });
+    s.listen(
+      buf.addAll,
+      onDone: () async {
+        // Brought back to the front as it was (minimised: back to how it was before).
+        if (await windowManager.isMinimized()) await windowManager.restore();
+        await windowManager.show();
+        await windowManager.focus();
+        final msg = utf8.decode(buf, allowMalformed: true);
+        if (msg.startsWith('open:')) unawaited(_openFile(msg.substring(5)));
+      },
+    );
   });
 
   // Flutter's Windows accessibility bridge crashes (null AXNode in
@@ -198,7 +205,12 @@ Future<void> main(List<String> args) async {
   // windows through UI Automation — is active while the library grid
   // rebuilds. Sable doesn't offer screen-reader support, so the semantics
   // tree is kept empty and the bridge has nothing to reparent.
-  runApp(RepaintBoundary(key: _shotKey, child: const ExcludeSemantics(child: SableApp())));
+  runApp(
+    RepaintBoundary(
+      key: _shotKey,
+      child: const ExcludeSemantics(child: SableApp()),
+    ),
+  );
 
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     final bench = Platform.environment['SABLE_BENCH'];
@@ -249,13 +261,19 @@ Future<void> main(List<String> args) async {
         background();
       }
     }
+    // A newer Sable? Checked a little after starting (on the phone too).
+    if (!selftest && Platform.environment['SABLE_BENCH'] == null) {
+      Future<void>.delayed(const Duration(seconds: 5), Updates.I.check);
+    }
     // A heartbeat in the log file: memory and what's running, every 30 seconds,
     // so the log shows what Sable was doing if it ever stops unexpectedly.
     Timer.periodic(const Duration(seconds: 30), (_) {
       final j = Jobs.I.current;
-      AppLog.I.fileOnly('Heartbeat · memory ${ProcessInfo.currentRss ~/ (1024 * 1024)} MB'
-          '${j == null ? ' · idle' : ' · ${j.name} ${j.done}/${j.total ?? '?'}'}'
-          '${Nav.I.readerOpen ? ' · reading' : ' · ${Nav.I.screenName}'}');
+      AppLog.I.fileOnly(
+        'Heartbeat · memory ${ProcessInfo.currentRss ~/ (1024 * 1024)} MB'
+        '${j == null ? ' · idle' : ' · ${j.name} ${j.done}/${j.total ?? '?'}'}'
+        '${Nav.I.readerOpen ? ' · reading' : ' · ${Nav.I.screenName}'}',
+      );
     });
   });
 }
@@ -362,12 +380,13 @@ class _WindowKeeper with WindowListener {
 /// After a crash outside Dart code, the runner leaves a short report in the logs.
 void _reportNativeCrash() {
   try {
-    final files = Directory(AppPaths.I.logs)
-        .listSync()
-        .whereType<File>()
-        .where((f) => p.basename(f.path).startsWith('native-crash-') && f.path.endsWith('.txt'))
-        .toList()
-      ..sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
+    final files =
+        Directory(AppPaths.I.logs)
+            .listSync()
+            .whereType<File>()
+            .where((f) => p.basename(f.path).startsWith('native-crash-') && f.path.endsWith('.txt'))
+            .toList()
+          ..sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
     if (files.isEmpty) {
       _previousRunTail();
       AppLog.I.warn('Sable didn\'t close properly last time, and left no crash report.');
@@ -400,8 +419,7 @@ Future<void> _trimBookCache() async {
     final d = Directory(AppPaths.I.bookCache);
     if (!await d.exists()) return;
     final files = await d.list().where((e) => e is File).cast<File>().toList();
-    final stats = <(File, FileStat)>[for (final f in files) (f, await f.stat())]
-      ..sort((a, b) => b.$2.accessed.compareTo(a.$2.accessed));
+    final stats = <(File, FileStat)>[for (final f in files) (f, await f.stat())]..sort((a, b) => b.$2.accessed.compareTo(a.$2.accessed));
     var total = 0;
     for (final (f, st) in stats) {
       total += st.size;
@@ -447,18 +465,16 @@ void _prepareSelftest() {
   final ln = Directory(p.join(root.path, 'LIGHT NOVELS', 'Starlight Saga'))..createSync(recursive: true);
   final books = Directory(p.join(root.path, 'BOOKS'))..createSync(recursive: true);
   for (var v = 1; v <= 3; v++) {
-    File(p.join(ln.path, 'Starlight Saga - Vol. $v.epub')).writeAsBytesSync(
-        makeSampleEpub(title: 'Starlight Saga Volume $v', author: 'Test Writer', chapters: 4, paragraphs: 30, hue: v * 40));
+    File(
+      p.join(ln.path, 'Starlight Saga - Vol. $v.epub'),
+    ).writeAsBytesSync(makeSampleEpub(title: 'Starlight Saga Volume $v', author: 'Test Writer', chapters: 4, paragraphs: 30, hue: v * 40));
   }
   // The same volume 2 as a PDF: it must show as one volume with two formats.
   File(p.join(ln.path, 'Starlight Saga - Vol. 2.pdf')).writeAsBytesSync(makeSamplePdf(6, 'Starlight Saga 2'));
   File(p.join(books.path, 'A Quiet Book.epub'))
       .writeAsBytesSync(makeSampleEpub(title: 'A Quiet Book', author: 'Someone Else', chapters: 3, paragraphs: 20, hue: 200));
   File(p.join(books.path, 'Picture Notes.pdf')).writeAsBytesSync(makeSamplePdf(5, 'Picture Notes'));
-  Settings.I.folders = [
-    LibFolder(p.join(root.path, 'LIGHT NOVELS'), kind: Kind.ln),
-    LibFolder(p.join(root.path, 'BOOKS')),
-  ];
+  Settings.I.folders = [LibFolder(p.join(root.path, 'LIGHT NOVELS'), kind: Kind.ln), LibFolder(p.join(root.path, 'BOOKS'))];
   Settings.I.style.animate = false;
   AppLog.I.info('Self-test: made sample books in ${root.path}');
 }
@@ -560,7 +576,10 @@ Future<void> _runSelftest() async {
           r.next();
           await Future<void>.delayed(const Duration(milliseconds: 600));
         }
-        check(r.fraction > before, 'turning pages moves on (${(before * 100).toStringAsFixed(1)}% → ${(r.fraction * 100).toStringAsFixed(1)}%)');
+        check(
+          r.fraction > before,
+          'turning pages moves on (${(before * 100).toStringAsFixed(1)}% → ${(r.fraction * 100).toStringAsFixed(1)}%)',
+        );
         await _screenshot('reader');
         // Separate margins and a text colour.
         // Separate margins and a text colour: kept for this book only.
@@ -571,8 +590,10 @@ Future<void> _runSelftest() async {
         r.styleChanged();
         await Future<void>.delayed(const Duration(milliseconds: 900));
         await _screenshot('reader-margins-colour');
-        check(Db.I.bookStyle(epub.id)?['textColor'] == '#ffd27a' && Settings.I.style.textColor == '',
-            'a change in the reader is kept for that book, not the default');
+        check(
+          Db.I.bookStyle(epub.id)?['textColor'] == '#ffd27a' && Settings.I.style.textColor == '',
+          'a change in the reader is kept for that book, not the default',
+        );
         st.take(Settings.I.style, const [], except: true);
         r.styleChanged();
         check(Db.I.bookStyle(epub.id) == null && !r.ownStyle, '"Use the default" puts the book back on the default');
@@ -635,11 +656,7 @@ Future<void> _runSelftest() async {
       await Future<void>.delayed(const Duration(milliseconds: 600));
     }
 
-    for (final (page, name) in [
-      (PageId.history, 'history'),
-      (PageId.stats, 'stats'),
-      (PageId.settings, 'settings'),
-    ]) {
+    for (final (page, name) in [(PageId.history, 'history'), (PageId.stats, 'stats'), (PageId.settings, 'settings')]) {
       Nav.I.go(page);
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await _screenshot(name);
@@ -792,7 +809,10 @@ Future<void> _runPhoneSelftest(SemanticsHandle semantics) async {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     }
     final f1 = Downloads.I.fileFor(quiet), f2 = Downloads.I.fileFor(notes);
-    check(f1 != null && File(f1).lengthSync() == quiet.size, 'downloaded the EPUB (${f1 == null ? 'missing' : File(f1).lengthSync()} of ${quiet.size} bytes)');
+    check(
+      f1 != null && File(f1).lengthSync() == quiet.size,
+      'downloaded the EPUB (${f1 == null ? 'missing' : File(f1).lengthSync()} of ${quiet.size} bytes)',
+    );
     check(f2 != null && File(f2).lengthSync() == notes.size, 'downloaded the PDF');
     Library.I.filter.downloaded = Tri.yes;
     Library.I.changed();

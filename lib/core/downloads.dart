@@ -120,8 +120,13 @@ class Downloads extends ChangeNotifier {
       if (b.missing || done.containsKey(b.uid) || queue.any((q) => q.uid == b.uid)) continue;
       final it = DownloadItem(b.uid, b.cardTitle + (b.volumeText.isEmpty ? '' : ' · ${b.volumeText}'), b.format, b.size);
       queue.add(it);
-      Db.I.raw.execute('INSERT OR REPLACE INTO downloads(book_uid,file,size,at,title,format) VALUES(?,?,?,0,?,?)',
-          [b.uid, _fileName(b.uid, b.format), b.size, it.title, b.format]);
+      Db.I.raw.execute('INSERT OR REPLACE INTO downloads(book_uid,file,size,at,title,format) VALUES(?,?,?,0,?,?)', [
+        b.uid,
+        _fileName(b.uid, b.format),
+        b.size,
+        it.title,
+        b.format,
+      ]);
       n++;
     }
     if (n == 0) return;

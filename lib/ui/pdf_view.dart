@@ -21,13 +21,7 @@ Future<(int, Uint8List?)> inspectPdfFile(String path) async {
       final pg = doc.pages.first;
       const w = 360;
       final h = (w * pg.height / pg.width).round().clamp(1, 1200);
-      final im = await pg.render(
-        fullWidth: w.toDouble(),
-        fullHeight: h.toDouble(),
-        width: w,
-        height: h,
-        backgroundColor: 0xffffffff,
-      );
+      final im = await pg.render(fullWidth: w.toDouble(), fullHeight: h.toDouble(), width: w, height: h, backgroundColor: 0xffffffff);
       if (im != null) {
         final px = im.pixels, iw = im.width, ih = im.height;
         cover = await Isolate.run(() => coverFromBgra(px, iw, ih));
@@ -168,13 +162,7 @@ class _PdfPagerState extends State<PdfPager> {
       final pg = _doc!.pages[i];
       const w = 160;
       final h = (w * pg.height / pg.width).round().clamp(8, 1000);
-      final im = await pg.render(
-        fullWidth: w.toDouble(),
-        fullHeight: h.toDouble(),
-        width: w,
-        height: h,
-        backgroundColor: 0xffffffff,
-      );
+      final im = await pg.render(fullWidth: w.toDouble(), fullHeight: h.toDouble(), width: w, height: h, backgroundColor: 0xffffffff);
       if (im == null) {
         _crops[i] = const Rect.fromLTRB(0, 0, 1, 1);
       } else {

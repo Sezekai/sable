@@ -90,8 +90,7 @@ class _HistoryPageState extends State<HistoryPage> {
           n++;
         }
         if (cards) flushCards();
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        return PageFrame(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

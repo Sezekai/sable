@@ -2,14 +2,7 @@ import 'package:path/path.dart' as p;
 
 /// What a file name and its folders say about a book.
 class ParsedName {
-  ParsedName({
-    required this.title,
-    this.series,
-    this.volume,
-    this.subtitle,
-    this.edition = '',
-    this.author,
-  });
+  ParsedName({required this.title, this.series, this.volume, this.subtitle, this.edition = '', this.author});
 
   /// Clean title from the file name (no volume tags, shop names or extensions).
   final String title;
@@ -41,9 +34,7 @@ String formatOf(String name) {
   };
 }
 
-final _volRe = RegExp(
-    r'(?:^|[\s,\-–—_(\[])(?:LN|Vol(?:ume)?)\s*[.\-_]?\s*(\d{1,3}(?:\.\d)?)(?!\d)',
-    caseSensitive: false);
+final _volRe = RegExp(r'(?:^|[\s,\-–—_(\[])(?:LN|Vol(?:ume)?)\s*[.\-_]?\s*(\d{1,3}(?:\.\d)?)(?!\d)', caseSensitive: false);
 
 /// "Is It Wrong to Try to Pick Up G - V10", "-V2": a capital V right after a dash or space.
 final _vRe = RegExp(r'(?:^|[\s\-–—])V\s?(\d{1,3})(?!\d)');
@@ -54,7 +45,13 @@ final _trailingNumRe = RegExp(r'^(.*?\D)\s+(\d{1,3}(?:\.\d)?)$');
 /// Shop, version and format tags that don't belong in a title.
 String cleanName(String s) {
   var out = s;
-  out = out.replaceAll(RegExp(r'\[(?:[^\[\]]*(?:press|kobo|j-?novel|seven seas|club|epub|mobi|pdf|team|tmrg|kindle|amazon|digital|official|retail|azw3?)[^\[\]]*)\]', caseSensitive: false), ' ');
+  out = out.replaceAll(
+    RegExp(
+      r'\[(?:[^\[\]]*(?:press|kobo|j-?novel|seven seas|club|epub|mobi|pdf|team|tmrg|kindle|amazon|digital|official|retail|azw3?)[^\[\]]*)\]',
+      caseSensitive: false,
+    ),
+    ' ',
+  );
   out = out.replaceAll(RegExp(r'\((?:v\d+(?:\.\d+)?|epub|mobi|pdf|azw3|retail|digital)\)', caseSensitive: false), ' ');
   out = out.replaceAll(RegExp(r'\bPremium(?:\s+Ver(?:sion)?\.?)?\b', caseSensitive: false), ' ');
   out = out.replaceAll(RegExp(r'\bUnabridged\b', caseSensitive: false), ' ');
@@ -73,8 +70,9 @@ String trimSeparators(String s) {
 
 /// Folder names inside a series folder that only sort files by format or volume.
 final _plainFolderRe = RegExp(
-    r'^(?:epubs?|pdfs?|e-?books?|zips?|mobi|azw3?|books?|light\s*novels?|ln|official(?:\s+translation)?|volume\s*\d+|vol\.?\s*\d+|v\d+|files?|downloads?)$',
-    caseSensitive: false);
+  r'^(?:epubs?|pdfs?|e-?books?|zips?|mobi|azw3?|books?|light\s*novels?|ln|official(?:\s+translation)?|volume\s*\d+|vol\.?\s*\d+|v\d+|files?|downloads?)$',
+  caseSensitive: false,
+);
 
 /// Reads a book's file name, plus the folders under its library folder.
 ///
@@ -154,13 +152,7 @@ ParsedName parseBookName(String fileName, {String relDir = '', bool seriesFromFo
     series = folderSeries;
   }
   if (title.isEmpty) title = series ?? base;
-  return ParsedName(
-    title: title,
-    series: series,
-    volume: volume,
-    subtitle: subtitle,
-    edition: edition,
-  );
+  return ParsedName(title: title, series: series, volume: volume, subtitle: subtitle, edition: edition);
 }
 
 String _editionLabel(String s) {

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../bench.dart';
 import '../core/db.dart';
 import '../core/jobs.dart';
 import '../core/library.dart';
@@ -946,9 +947,8 @@ class LibraryPageState extends State<LibraryPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            AnimatedScale(
-                              scale: h ? 1.03 : 1,
-                              duration: const Duration(milliseconds: 120),
+                            HoverZoom(
+                              on: h,
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(lk.rControl),
                                 child: SizedBox(
@@ -1151,16 +1151,7 @@ class BookCover extends StatelessWidget {
       errorBuilder: (_, _, _) => _made(),
       // While a picture is read the first time: a quiet tile, then it fades in.
       // Pictures already in memory show at once, without a flash.
-      frameBuilder: (context, child, frame, sync) {
-        if (sync) return child;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: tk.raised),
-            AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: const Duration(milliseconds: 140), child: child),
-          ],
-        );
-      },
+      frameBuilder: (context, child, frame, sync) => sync || frame != null ? child : ColoredBox(color: tk.raised),
     );
     // Zoomed in: grown around the chosen spot, and cut to the frame.
     if (zoom <= 1.001) return img;
@@ -1285,7 +1276,10 @@ bool fitsOneLine(String text, TextStyle style, double width) {
   for (final r in text.runes) {
     final ch = String.fromCharCode(r);
     total += _charW[ch] ??= () {
-      final tp = TextPainter(text: TextSpan(text: ch, style: style), textDirection: TextDirection.ltr)..layout();
+      final tp = TextPainter(
+        text: TextSpan(text: ch, style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
       final cw = tp.width;
       tp.dispose();
       return cw;
@@ -1350,6 +1344,15 @@ class EntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!TileCost.on) return _build(context);
+    TileCost.tiles++;
+    TileCost.build.start();
+    final w = TimedTile(child: _build(context));
+    TileCost.build.stop();
+    return w;
+  }
+
+  Widget _build(BuildContext context) {
     final e = entry;
     final v = e.cover;
     final b = v.any;
@@ -1459,16 +1462,10 @@ class EntryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: AnimatedScale(
-                          scale: h ? 1.03 : 1,
-                          duration: const Duration(milliseconds: 120),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(lk.rControl - 1),
-                              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 8, offset: const Offset(0, 3))],
-                            ),
-                            child: ClipRRect(borderRadius: BorderRadius.circular(lk.rControl - 1), child: cover),
-                          ),
+                        // No drop shadow: on the dark page it barely shows and costs a lot to draw while scrolling.
+                        child: HoverZoom(
+                          on: h,
+                          child: ClipRRect(borderRadius: BorderRadius.circular(lk.rControl - 1), child: cover),
                         ),
                       ),
                       if (style == 'comfortable') ...[

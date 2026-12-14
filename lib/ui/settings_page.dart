@@ -16,6 +16,7 @@ import '../core/extras.dart';
 import '../core/file_assoc.dart';
 import '../core/platform.dart';
 import '../core/settings.dart';
+import '../core/updates.dart';
 import '../core/sync_server.dart';
 import 'look.dart';
 import 'phone.dart';
@@ -78,8 +79,7 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([Settings.I, Look.I, Library.I, settingsSection]),
-      builder: (context, _) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      builder: (context, _) => PageFrame(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -114,146 +114,150 @@ class _SettingsPageState extends State<SettingsPage> {
                     [..._folders()],
                   ),
                 _group('Look', 'Each theme can be changed and keeps your changes. The book page follows the theme too.', [..._look()]),
-                _group('Reader', 'The default for every book. A change made while reading is kept for that book only; use "Save as default for all books" in the reader to make it the default.', [
-                  _row(
-                    'Font',
-                    Drop<String>(
-                      value: Settings.I.style.font,
-                      width: 220,
-                      items: [for (final f in readingFonts) (f, fontLabel(f))],
-                      onChanged: (v) {
-                        Settings.I.style.font = v;
-                        Settings.I.save();
-                      },
-                    ),
-                    changed: Settings.I.style.font != _d.style.font,
-                    reset: () {
-                      Settings.I.style.font = _d.style.font;
-                      Settings.I.save();
-                    },
-                  ),
-                  _row(
-                    'Pages at once',
-                    Seg<PageLayout>(
-                      value: Settings.I.style.layout,
-                      items: const [
-                        (PageLayout.auto, 'Auto (two when the window is wide)'),
-                        (PageLayout.one, 'One'),
-                        (PageLayout.two, 'Two'),
-                      ],
-                      onChanged: (v) {
-                        Settings.I.style.layout = v;
-                        Settings.I.save();
-                      },
-                    ),
-                    changed: Settings.I.style.layout != _d.style.layout,
-                    reset: () {
-                      Settings.I.style.layout = _d.style.layout;
-                      Settings.I.save();
-                    },
-                  ),
-                  _row(
-                    'Turning',
-                    Seg<PageFlow>(
-                      value: Settings.I.style.flow,
-                      items: const [(PageFlow.paged, 'Pages'), (PageFlow.scrolled, 'Scroll')],
-                      onChanged: (v) {
-                        Settings.I.style.flow = v;
-                        Settings.I.save();
-                      },
-                    ),
-                    changed: Settings.I.style.flow != _d.style.flow,
-                    reset: () {
-                      Settings.I.style.flow = _d.style.flow;
-                      Settings.I.save();
-                    },
-                  ),
-                  if (!isPhone)
+                _group(
+                  'Reader',
+                  'The default for every book. A change made while reading is kept for that book only; use "Save as default for all books" in the reader to make it the default.',
+                  [
                     _row(
-                      'Mouse back / forward',
-                      Seg<String>(
-                        value: Settings.I.mouseInReader,
-                        items: const [('pages', 'Turn pages'), ('leave', 'Back leaves the book')],
+                      'Font',
+                      Drop<String>(
+                        value: Settings.I.style.font,
+                        width: 220,
+                        items: [for (final f in readingFonts) (f, fontLabel(f))],
                         onChanged: (v) {
-                          Settings.I.mouseInReader = v;
+                          Settings.I.style.font = v;
                           Settings.I.save();
                         },
                       ),
-                      changed: Settings.I.mouseInReader != _d.mouseInReader,
+                      changed: Settings.I.style.font != _d.style.font,
                       reset: () {
-                        Settings.I.mouseInReader = _d.mouseInReader;
+                        Settings.I.style.font = _d.style.font;
                         Settings.I.save();
                       },
                     ),
-                  _check(
-                    'Skip volumes already read when moving to the next volume',
-                    Settings.I.skipRead,
-                    (v) => Settings.I.skipRead = v,
-                    def: _d.skipRead,
-                  ),
-                  _check(
-                    'Show PDFs with dark pages (inverts their colours)',
-                    Settings.I.pdfDarkPages,
-                    (v) => Settings.I.pdfDarkPages = v,
-                    def: _d.pdfDarkPages,
-                  ),
-                  _row(
-                    'Idle after',
-                    Row(
-                      children: [
-                        Drop<int>(
-                          value: Settings.I.idleMinutes,
-                          items: const [
-                            (1, '1 minute'),
-                            (2, '2 minutes'),
-                            (3, '3 minutes'),
-                            (5, '5 minutes'),
-                            (10, '10 minutes'),
-                            (30, '30 minutes'),
-                          ],
+                    _row(
+                      'Pages at once',
+                      Seg<PageLayout>(
+                        value: Settings.I.style.layout,
+                        items: const [
+                          (PageLayout.auto, 'Auto (two when the window is wide)'),
+                          (PageLayout.one, 'One'),
+                          (PageLayout.two, 'Two'),
+                        ],
+                        onChanged: (v) {
+                          Settings.I.style.layout = v;
+                          Settings.I.save();
+                        },
+                      ),
+                      changed: Settings.I.style.layout != _d.style.layout,
+                      reset: () {
+                        Settings.I.style.layout = _d.style.layout;
+                        Settings.I.save();
+                      },
+                    ),
+                    _row(
+                      'Turning',
+                      Seg<PageFlow>(
+                        value: Settings.I.style.flow,
+                        items: const [(PageFlow.paged, 'Pages'), (PageFlow.scrolled, 'Scroll')],
+                        onChanged: (v) {
+                          Settings.I.style.flow = v;
+                          Settings.I.save();
+                        },
+                      ),
+                      changed: Settings.I.style.flow != _d.style.flow,
+                      reset: () {
+                        Settings.I.style.flow = _d.style.flow;
+                        Settings.I.save();
+                      },
+                    ),
+                    if (!isPhone)
+                      _row(
+                        'Mouse back / forward',
+                        Seg<String>(
+                          value: Settings.I.mouseInReader,
+                          items: const [('pages', 'Turn pages'), ('leave', 'Back leaves the book')],
                           onChanged: (v) {
-                            Settings.I.idleMinutes = v;
+                            Settings.I.mouseInReader = v;
                             Settings.I.save();
                           },
                         ),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text('Time with no page turns isn\'t counted as reading.', style: ts(c: tk.faint, size: 12)),
-                        ),
-                      ],
+                        changed: Settings.I.mouseInReader != _d.mouseInReader,
+                        reset: () {
+                          Settings.I.mouseInReader = _d.mouseInReader;
+                          Settings.I.save();
+                        },
+                      ),
+                    _check(
+                      'Skip volumes already read when moving to the next volume',
+                      Settings.I.skipRead,
+                      (v) => Settings.I.skipRead = v,
+                      def: _d.skipRead,
                     ),
-                    changed: Settings.I.idleMinutes != _d.idleMinutes,
-                    reset: () {
-                      Settings.I.idleMinutes = _d.idleMinutes;
-                      Settings.I.save();
-                    },
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    Platform.isWindows
-                        ? (ReaderWeb.runtimeVersion == null
-                              ? (ReaderWeb.checked
-                                    ? 'The WebView2 Runtime isn\'t installed, so EPUB and MOBI books can\'t be opened.'
-                                    : 'The book engine starts when you open a book.')
-                              : 'Book engine: Microsoft Edge WebView2 ${ReaderWeb.runtimeVersion}')
-                        : '',
-                    style: ts(c: ReaderWeb.checked && ReaderWeb.runtimeVersion == null ? tk.warn : tk.faint, size: 12),
-                  ),
-                  const SizedBox(height: 6),
-                  Btn.ghost(
-                    'Reset all reader settings',
-                    icon: Icons.restart_alt,
-                    onTap: () {
-                      Settings.I.style.apply(ReadingStyle().toJson());
-                      Settings.I.skipRead = _d.skipRead;
-                      Settings.I.pdfDarkPages = _d.pdfDarkPages;
-                      Settings.I.mouseInReader = _d.mouseInReader;
-                      Settings.I.idleMinutes = _d.idleMinutes;
-                      Settings.I.save();
-                      toast('Reader settings are back to their defaults');
-                    },
-                  ),
-                ]),
+                    _check(
+                      'Show PDFs with dark pages (inverts their colours)',
+                      Settings.I.pdfDarkPages,
+                      (v) => Settings.I.pdfDarkPages = v,
+                      def: _d.pdfDarkPages,
+                    ),
+                    _row(
+                      'Idle after',
+                      Row(
+                        children: [
+                          Drop<int>(
+                            value: Settings.I.idleMinutes,
+                            items: const [
+                              (1, '1 minute'),
+                              (2, '2 minutes'),
+                              (3, '3 minutes'),
+                              (5, '5 minutes'),
+                              (10, '10 minutes'),
+                              (30, '30 minutes'),
+                            ],
+                            onChanged: (v) {
+                              Settings.I.idleMinutes = v;
+                              Settings.I.save();
+                            },
+                          ),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text('Time with no page turns isn\'t counted as reading.', style: ts(c: tk.faint, size: 12)),
+                          ),
+                        ],
+                      ),
+                      changed: Settings.I.idleMinutes != _d.idleMinutes,
+                      reset: () {
+                        Settings.I.idleMinutes = _d.idleMinutes;
+                        Settings.I.save();
+                      },
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      Platform.isWindows
+                          ? (ReaderWeb.runtimeVersion == null
+                                ? (ReaderWeb.checked
+                                      ? 'The WebView2 Runtime isn\'t installed, so EPUB and MOBI books can\'t be opened.'
+                                      : 'The book engine starts when you open a book.')
+                                : 'Book engine: Microsoft Edge WebView2 ${ReaderWeb.runtimeVersion}')
+                          : '',
+                      style: ts(c: ReaderWeb.checked && ReaderWeb.runtimeVersion == null ? tk.warn : tk.faint, size: 12),
+                    ),
+                    const SizedBox(height: 6),
+                    Btn.ghost(
+                      'Reset all reader settings',
+                      icon: Icons.restart_alt,
+                      onTap: () {
+                        Settings.I.style.apply(ReadingStyle().toJson());
+                        Settings.I.skipRead = _d.skipRead;
+                        Settings.I.pdfDarkPages = _d.pdfDarkPages;
+                        Settings.I.mouseInReader = _d.mouseInReader;
+                        Settings.I.idleMinutes = _d.idleMinutes;
+                        Settings.I.save();
+                        toast('Reader settings are back to their defaults');
+                      },
+                    ),
+                  ],
+                ),
                 _group('Library', 'How the library behaves.', [
                   _check(
                     'Show a reading progress line on covers',
@@ -414,6 +418,38 @@ class _SettingsPageState extends State<SettingsPage> {
                     Text('Data: ${AppPaths.I.data}', style: ts(c: tk.faint, size: 12)),
                     Text('Books and covers: ${AppPaths.I.cache}', style: ts(c: tk.faint, size: 12)),
                   ]),
+                _group(
+                  'About',
+                  'Which Sable this is, and whether there\'s a newer one. Updates come from GitHub; Update opens the download page, and you install it yourself.',
+                  [
+                    ListenableBuilder(
+                      listenable: Updates.I,
+                      builder: (context, _) {
+                        final u = Updates.I;
+                        final status = u.checking
+                            ? 'Checking…'
+                            : u.problem != null
+                            ? u.problem!
+                            : u.available
+                            ? 'Sable ${u.latest} is available.'
+                            : u.latest != null
+                            ? 'This is the newest version.'
+                            : '';
+                        return Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text('Sable $appVersion', style: ts(w: FontWeight.w700, size: 14)),
+                            Btn('Check for updates', icon: Icons.refresh, dense: true, onTap: u.checking ? null : u.check),
+                            if (u.available) Btn.primary('Update to ${u.latest}', icon: Icons.open_in_new, dense: true, onTap: u.openPage),
+                            if (status.isNotEmpty) Text(status, style: ts(c: u.problem != null ? tk.danger : tk.faint, size: 12)),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
                 _group('Reset', 'Each part asks first and says exactly what is cleared. Your files are never deleted.', [
                   Wrap(
                     spacing: 8,
@@ -480,6 +516,7 @@ class _SettingsPageState extends State<SettingsPage> {
     'Opening ebooks' => Icons.open_in_new,
     'Storage' => Icons.storage_outlined,
     'Reset' => Icons.restart_alt,
+    'About' => Icons.info_outline,
     _ => Icons.settings_outlined,
   };
 

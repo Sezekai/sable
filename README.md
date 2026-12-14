@@ -12,7 +12,7 @@ There's a Windows app and an Android app. The phone keeps the whole library (cov
 
 EPUB and MOBI books are shown with Microsoft Edge WebView2, which comes with Windows 11. If it's ever missing, Sable says so and how to get it.
 
-**Updating:** replace the `App` folder with the new one. Your library, history, settings and covers are kept, because they live outside it.
+**Updating:** replace the `App` folder with the new one. Your library, history, settings and covers are kept, because they live outside it. Sable checks for a newer release a few seconds after it starts (PC and phone) and shows a bar with an **Update** button that opens the download page; Settings → About shows your version and has **Check for updates**.
 
 ### The phone app (Android)
 
@@ -22,7 +22,7 @@ EPUB and MOBI books are shown with Microsoft Edge WebView2, which comes with Win
 
 The phone then brings in the library, all reading records and every cover. **Updating:** install the new APK over the old one; everything on the phone is kept.
 
-**What syncs:** where you are in each book, reading sessions, finished books and read marks, ratings, favourites, tags and bookmarks — both ways. Sync happens when the app opens, when it comes back to the front, after closing a book and every 5 minutes, whenever the PC can be reached (Sable has to be open on the PC). Changes made away from home wait on the phone and go across at the next sync. If both sides changed the same thing, the latest change wins; reading sessions and finishes from both sides are all kept.
+**What syncs:** where you are in each book, reading sessions, finished books and read marks, ratings, favourites, tags and bookmarks — both ways. Reader settings (and each book's own settings) and Look settings are not synced: the PC and the phone each keep their own. Sync happens when the app opens, when it comes back to the front, after closing a book and every 5 minutes, whenever the PC can be reached (Sable has to be open on the PC). Changes made away from home wait on the phone and go across at the next sync. If both sides changed the same thing, the latest change wins; reading sessions and finishes from both sides are all kept.
 
 **Downloads:** nothing is downloaded by itself. Download a book from its page, or a whole series (all, or only the unread volumes) from the series page, or tick several in the library (long-press) and tap Download. The Downloads tab shows each download with a progress bar, percentage, speed, time taken and time left, and can pause, resume or cancel. A book that isn't downloaded can still be opened while at home: it's read straight from the PC. Downloads never change anything on the PC.
 

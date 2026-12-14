@@ -218,7 +218,9 @@ bool get typingInField {
   final f = FocusManager.instance.primaryFocus;
   final ctx = f?.context;
   if (ctx == null) return false;
-  return ctx.widget is EditableText || ctx.findAncestorWidgetOfExactType<EditableText>() != null;
+  return ctx.widget is EditableText ||
+      ctx.findAncestorWidgetOfExactType<EditableText>() != null ||
+      ctx.findAncestorStateOfType<EditableTextState>() != null;
 }
 
 class Shell extends StatefulWidget {
@@ -310,7 +312,7 @@ class _ShellState extends State<Shell> {
       WidgetsBinding.instance.addPostFrameCallback((_) => Nav.I.searchFocus.requestFocus());
       return KeyEventResult.handled;
     }
-    if (typingInField || ctrl) return KeyEventResult.ignored;
+    if (typingInField || ctrl || DateTime.now().difference(lastTyped) < const Duration(milliseconds: 1500)) return KeyEventResult.ignored;
     if (Nav.I.keysOpen && k != LogicalKeyboardKey.keyK) return KeyEventResult.handled;
     switch (k) {
       case LogicalKeyboardKey.keyK:
@@ -382,6 +384,7 @@ class _ShellState extends State<Shell> {
                           ],
                         ),
                       ),
+                      const UpdateBanner(),
                       if (!nav.panelsHidden) const StatusBar(),
                     ],
                   ),
@@ -428,7 +431,7 @@ class TitleBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDesktop = Platform.isWindows || Platform.isLinux || Platform.isMacOS;
     final bar = Container(
-      height: 32,
+      height: 28,
       decoration: BoxDecoration(
         color: lk.starlight ? Colors.transparent : tk.ground,
         border: Border(bottom: BorderSide(color: tk.line)),
@@ -494,14 +497,14 @@ class _WindowButtonsState extends State<WindowButtons> with WindowListener {
   @override
   void onWindowUnmaximize() => setState(() => maxed = false);
 
-  Widget _b(IconData icon, VoidCallback onTap, {bool close = false}) => Hoverable(
+  Widget _b(IconData icon, VoidCallback onTap, {bool close = false, double size = 15}) => Hoverable(
     builder: (h) => GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 46,
-        height: 31,
+        width: 44,
+        height: 27,
         color: h ? (close ? const Color(0xFFE81123) : tk.raised2) : Colors.transparent,
-        child: Icon(icon, size: 15, color: h && close ? Colors.white : tk.sec),
+        child: Icon(icon, size: size, color: h && close ? Colors.white : tk.sec),
       ),
     ),
   );
@@ -510,7 +513,8 @@ class _WindowButtonsState extends State<WindowButtons> with WindowListener {
   Widget build(BuildContext context) => Row(
     children: [
       _b(Icons.remove, () => windowManager.minimize()),
-      _b(maxed ? Icons.filter_none : Icons.crop_square, () => maxed ? windowManager.unmaximize() : windowManager.maximize()),
+      // The square icons draw larger than the others at the same size.
+      _b(maxed ? Icons.filter_none : Icons.crop_square, () => maxed ? windowManager.unmaximize() : windowManager.maximize(), size: 12),
       _b(Icons.close, () => windowManager.close(), close: true),
     ],
   );

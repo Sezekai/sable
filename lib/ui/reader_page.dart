@@ -860,47 +860,51 @@ class ReaderPageState extends State<ReaderPage> {
                   children: [
                     // The window's own bar (move, minimise, maximise, close), as in the library.
                     if (!isPhone && !Nav.I.fullScreen) TitleBar(label: book.displayTitle),
-                    Expanded(child: Stack(
-                  children: [
-                    // The book itself is drawn at the screen's own size, so it stays sharp.
-                    // A phone can keep the text clear of the camera notch and the status line.
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: isPhone && st.clearNotch ? MediaQuery.viewPaddingOf(context).top : 0,
-                      bottom: isPhone && st.clearStatus ? (_statusH * Look.I.readerScale + MediaQuery.viewPaddingOf(context).bottom) : 0,
-                      child: UiScale(scale: 1 / Look.I.appScale, child: _engine()),
-                    ),
-                    // Over the page (under the bars): the book's view sets its own pointer,
-                    // so hiding it needs a layer on top that lets every click through.
-                    if (!isPhone)
-                      Positioned.fill(
-                        child: MouseRegion(
-                          opaque: false,
-                          hitTestBehavior: HitTestBehavior.translucent,
-                          cursor: cursorHidden ? SystemMouseCursors.none : MouseCursor.defer,
-                        ),
-                      ),
-                    // The bars and panels follow "Reader controls size".
-                    Positioned.fill(
-                      child: UiScale(
-                        scale: Look.I.readerScale,
-                        child: SafeArea(
-                          child: Stack(
-                            children: [
-                              if (!chrome && error == null) _statusLine(),
-                              if (chrome && !(isPhone && panel != null)) _topBar(),
-                              if (chrome && !(isPhone && panel != null)) _bottomBar(),
-                              if (panel != null) _panel(),
-                              if (endCard) _end(),
-                              const ToastLayer(),
-                            ],
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          // The book itself is drawn at the screen's own size, so it stays sharp.
+                          // A phone can keep the text clear of the camera notch and the status line.
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            top: isPhone && st.clearNotch ? MediaQuery.viewPaddingOf(context).top : 0,
+                            bottom: isPhone && st.clearStatus
+                                ? (_statusH * Look.I.readerScale + MediaQuery.viewPaddingOf(context).bottom)
+                                : 0,
+                            child: UiScale(scale: 1 / Look.I.appScale, child: _engine()),
                           ),
-                        ),
+                          // Over the page (under the bars): the book's view sets its own pointer,
+                          // so hiding it needs a layer on top that lets every click through.
+                          if (!isPhone)
+                            Positioned.fill(
+                              child: MouseRegion(
+                                opaque: false,
+                                hitTestBehavior: HitTestBehavior.translucent,
+                                cursor: cursorHidden ? SystemMouseCursors.none : MouseCursor.defer,
+                              ),
+                            ),
+                          // The bars and panels follow "Reader controls size".
+                          Positioned.fill(
+                            child: UiScale(
+                              scale: Look.I.readerScale,
+                              child: SafeArea(
+                                child: Stack(
+                                  children: [
+                                    if (!chrome && error == null) _statusLine(),
+                                    if (chrome && !(isPhone && panel != null)) _topBar(),
+                                    if (chrome && !(isPhone && panel != null)) _bottomBar(),
+                                    if (panel != null) _panel(),
+                                    if (endCard) _end(),
+                                    const ToastLayer(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                )),
                   ],
                 ),
               ),

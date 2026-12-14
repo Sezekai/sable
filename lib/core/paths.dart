@@ -25,11 +25,11 @@ class AppPaths {
   String get logs => p.join(data, 'logs');
   String get backups => p.join(data, 'backups');
   String get thumbs => p.join(cache, 'covers');
+
   /// Books unpacked from ZIPs while they're being read.
   String get bookCache => p.join(cache, 'books');
 
-  static String pointerFileFor(String defaultData) =>
-      p.join(defaultData, 'location.json');
+  static String pointerFileFor(String defaultData) => p.join(defaultData, 'location.json');
 
   static AppPaths resolve() {
     final env = Platform.environment;
@@ -39,8 +39,7 @@ class AppPaths {
       root = env['SABLE_ROOT']!;
     } else if (p.basename(exeDir).toLowerCase() == 'app') {
       root = p.dirname(exeDir);
-    } else if (Platform.resolvedExecutable.contains('flutter_tester') ||
-        exeDir.contains('${p.separator}build${p.separator}')) {
+    } else if (Platform.resolvedExecutable.contains('flutter_tester') || exeDir.contains('${p.separator}build${p.separator}')) {
       root = p.join(Directory.current.path, 'dev-root');
     } else {
       root = exeDir;
@@ -50,8 +49,7 @@ class AppPaths {
     if (env['SABLE_DATA'] != null && env['SABLE_DATA']!.isNotEmpty) {
       data = env['SABLE_DATA']!;
     } else {
-      final base = env['LOCALAPPDATA'] ??
-          p.join(env['HOME'] ?? Directory.current.path, '.local', 'share');
+      final base = env['LOCALAPPDATA'] ?? p.join(env['HOME'] ?? Directory.current.path, '.local', 'share');
       final defaultData = p.join(base, 'Sable');
       data = defaultData;
       final pointer = File(pointerFileFor(defaultData));
@@ -135,7 +133,7 @@ String uniquePath(String path) {
   final dir = p.dirname(path);
   final base = p.basenameWithoutExtension(path);
   final ext = p.extension(path);
-  for (var i = 2;; i++) {
+  for (var i = 2; ; i++) {
     final candidate = p.join(dir, '$base ($i)$ext');
     if (!File(candidate).existsSync()) return candidate;
   }

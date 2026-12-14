@@ -67,6 +67,7 @@ class PhoneShell extends StatelessWidget {
                   child: Column(
                     children: [
                       Expanded(child: _content(nav)),
+                      const UpdateBanner(),
                       const PhoneProgressLine(),
                       const _Tabs(),
                     ],
@@ -146,10 +147,7 @@ class _Tabs extends StatelessWidget {
                             Container(
                               width: 52,
                               height: 28,
-                              decoration: BoxDecoration(
-                                gradient: on ? softGrad(0.28) : null,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
+                              decoration: BoxDecoration(gradient: on ? softGrad(0.28) : null, borderRadius: BorderRadius.circular(14)),
                               alignment: Alignment.center,
                               child: on ? GradIcon(icon, size: 21) : Icon(icon, size: 21, color: tk.sec),
                             ),
@@ -160,7 +158,10 @@ class _Tabs extends StatelessWidget {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                   decoration: BoxDecoration(gradient: lk.grad, borderRadius: BorderRadius.circular(8)),
-                                  child: Text('$badge', style: ts(size: 10, w: FontWeight.w700, c: lk.onAcc)),
+                                  child: Text(
+                                    '$badge',
+                                    style: ts(size: 10, w: FontWeight.w700, c: lk.onAcc),
+                                  ),
                                 ),
                               ),
                           ],
@@ -269,9 +270,15 @@ Future<void> tagSheet(BuildContext context) {
                             ),
                             child: Row(
                               children: [
-                                Container(width: 10, height: 10, decoration: BoxDecoration(color: Color(t.color), shape: BoxShape.circle)),
+                                Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(color: Color(t.color), shape: BoxShape.circle),
+                                ),
                                 const SizedBox(width: 12),
-                                Expanded(child: Text(t.name, style: ts(w: current == t.id ? FontWeight.w700 : FontWeight.w500))),
+                                Expanded(
+                                  child: Text(t.name, style: ts(w: current == t.id ? FontWeight.w700 : FontWeight.w500)),
+                                ),
                                 Text('${counts[t.id]}', style: ts(c: tk.faint, tab: true)),
                               ],
                             ),
@@ -338,25 +345,32 @@ class SyncButton extends StatelessWidget {
         final icon = !c.paired
             ? Icons.cloud_off_outlined
             : c.syncing
-                ? Icons.sync
-                : c.online
-                    ? Icons.cloud_done_outlined
-                    : Icons.cloud_outlined;
+            ? Icons.sync
+            : c.online
+            ? Icons.cloud_done_outlined
+            : Icons.cloud_outlined;
         final tip = !c.paired
             ? 'Not connected to the PC. Tap to set up.'
             : c.syncing
-                ? 'Syncing…'
-                : c.online
-                    ? 'Synced with ${c.pcName} ${c.lastSyncAt == 0 ? '' : timeAgo(c.lastSyncAt)}. Tap to sync now.'
-                    : '${c.pcName} not reachable. Tap to try now.';
-        return IconBtn(icon, size: big ? 25 : 20, box: big ? 46 : null, tooltip: tip, color: c.paired && c.online ? lk.acc : null, onTap: () {
-          if (!c.paired) {
-            Nav.I.go(PageId.settings);
-            WidgetsBinding.instance.addPostFrameCallback((_) => pairDialog(context));
-            return;
-          }
-          syncNow();
-        });
+            ? 'Syncing…'
+            : c.online
+            ? 'Synced with ${c.pcName} ${c.lastSyncAt == 0 ? '' : timeAgo(c.lastSyncAt)}. Tap to sync now.'
+            : '${c.pcName} not reachable. Tap to try now.';
+        return IconBtn(
+          icon,
+          size: big ? 25 : 20,
+          box: big ? 46 : null,
+          tooltip: tip,
+          color: c.paired && c.online ? lk.acc : null,
+          onTap: () {
+            if (!c.paired) {
+              Nav.I.go(PageId.settings);
+              WidgetsBinding.instance.addPostFrameCallback((_) => pairDialog(context));
+              return;
+            }
+            syncNow();
+          },
+        );
       },
     );
   }
@@ -457,46 +471,55 @@ class _PairDialogState extends State<_PairDialog> {
       title: 'Connect to your PC',
       width: 460,
       body: SingleChildScrollView(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(
-            'On the PC, open Sable → Settings → Phone. It shows a 6-digit code. The phone and PC need to be on the same WiFi.',
-            style: ts(c: tk.sec),
-          ),
-          const SizedBox(height: 14),
-          Row(children: [
-            Text('PCs found', style: ts(w: FontWeight.w600)),
-            const Spacer(),
-            if (looking)
-              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-            else
-              Btn.ghost('Look again', icon: Icons.refresh, dense: true, onTap: _look),
-          ]),
-          const SizedBox(height: 6),
-          if (!looking && found.isEmpty)
-            Text('None found. Type the PC\'s address below (shown on the PC under Settings → Phone).',
-                style: ts(c: tk.faint, size: 12.5)),
-          for (final pc in found)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Pill('${pc.name} · ${pc.host}', active: hostCtl.text == pc.host, onTap: () => setState(() => hostCtl.text = pc.host)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'On the PC, open Sable → Settings → Phone. It shows a 6-digit code. The phone and PC need to be on the same WiFi.',
+              style: ts(c: tk.sec),
             ),
-          const SizedBox(height: 10),
-          Text('PC address', style: ts(c: tk.sec, size: 12.5)),
-          const SizedBox(height: 4),
-          Field(controller: hostCtl, hint: '192.168.1.20', mono: true),
-          const SizedBox(height: 10),
-          Text('Code from the PC', style: ts(c: tk.sec, size: 12.5)),
-          const SizedBox(height: 4),
-          Field(controller: codeCtl, hint: '123456', mono: true, onSubmitted: (_) => _pair()),
-          const SizedBox(height: 10),
-          Text('This phone\'s name (shown on the PC)', style: ts(c: tk.sec, size: 12.5)),
-          const SizedBox(height: 4),
-          Field(controller: nameCtl, hint: 'Phone'),
-          if (error != null) ...[
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Text('PCs found', style: ts(w: FontWeight.w600)),
+                const Spacer(),
+                if (looking)
+                  const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                else
+                  Btn.ghost('Look again', icon: Icons.refresh, dense: true, onTap: _look),
+              ],
+            ),
+            const SizedBox(height: 6),
+            if (!looking && found.isEmpty)
+              Text(
+                'None found. Type the PC\'s address below (shown on the PC under Settings → Phone).',
+                style: ts(c: tk.faint, size: 12.5),
+              ),
+            for (final pc in found)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Pill(
+                  '${pc.name} · ${pc.host}',
+                  active: hostCtl.text == pc.host,
+                  onTap: () => setState(() => hostCtl.text = pc.host),
+                ),
+              ),
             const SizedBox(height: 10),
-            Text(error!, style: ts(c: tk.danger)),
+            Text('PC address', style: ts(c: tk.sec, size: 12.5)),
+            const SizedBox(height: 4),
+            Field(controller: hostCtl, hint: '192.168.1.20', mono: true),
+            const SizedBox(height: 10),
+            Text('Code from the PC', style: ts(c: tk.sec, size: 12.5)),
+            const SizedBox(height: 4),
+            Field(controller: codeCtl, hint: '123456', mono: true, onSubmitted: (_) => _pair()),
+            const SizedBox(height: 10),
+            Text('This phone\'s name (shown on the PC)', style: ts(c: tk.sec, size: 12.5)),
+            const SizedBox(height: 4),
+            Field(controller: nameCtl, hint: 'Phone'),
+            if (error != null) ...[const SizedBox(height: 10), Text(error!, style: ts(c: tk.danger))],
           ],
-        ]),
+        ),
       ),
       actions: [
         Btn('Cancel', onTap: () => Navigator.pop(context)),
@@ -516,52 +539,75 @@ class PhoneConnection extends StatelessWidget {
       builder: (context, _) {
         final c = SyncClient.I;
         if (!c.paired) {
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Not connected. Pair with Sable on your PC to bring your library here.', style: ts(c: tk.sec)),
-            const SizedBox(height: 10),
-            Btn.primary('Connect to your PC', icon: Icons.link, onTap: () => pairDialog(context)),
-          ]);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Not connected. Pair with Sable on your PC to bring your library here.', style: ts(c: tk.sec)),
+              const SizedBox(height: 10),
+              Btn.primary('Connect to your PC', icon: Icons.link, onTap: () => pairDialog(context)),
+            ],
+          );
         }
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(c.online ? Icons.cloud_done_outlined : Icons.cloud_outlined, size: 18, color: c.online ? lk.acc : tk.sec),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text('${c.pcName} · ${c.host}', style: ts(w: FontWeight.w600), overflow: TextOverflow.ellipsis),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(c.online ? Icons.cloud_done_outlined : Icons.cloud_outlined, size: 18, color: c.online ? lk.acc : tk.sec),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${c.pcName} · ${c.host}',
+                    style: ts(w: FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
             ),
-          ]),
-          const SizedBox(height: 4),
-          Text(
-            c.lastSyncAt == 0 ? 'Not synced yet' : 'Last synced ${timeAgo(c.lastSyncAt)}',
-            style: ts(c: tk.sec, size: 12.5),
-          ),
-          if (c.lastResult.isNotEmpty)
-            Text(c.lastResult, style: ts(c: c.lastFailed ? tk.danger : tk.faint, size: 12.5)),
-          const SizedBox(height: 4),
-          ListenableBuilder(
-            listenable: Library.I,
-            builder: (_, _) {
-              final n = Db.I.outbox().length;
-              return Text(n == 0 ? 'Nothing waiting to send' : '$n change${n == 1 ? '' : 's'} waiting to send',
-                  style: ts(c: tk.faint, size: 12.5));
-            },
-          ),
-          const SizedBox(height: 10),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            Btn.primary(c.syncing ? 'Syncing…' : 'Sync now', icon: Icons.sync, onTap: c.syncing ? null : syncNow),
-            Btn('Pair again', icon: Icons.link, onTap: () => pairDialog(context)),
-            Btn.ghost('Disconnect', icon: Icons.link_off, onTap: () async {
-              if (await confirm(context, 'Disconnect from ${c.pcName}?',
-                  'The library, history and downloaded books stay on this phone. Changes made from now on are kept and sent when you connect again.',
-                  confirmLabel: 'Disconnect')) {
-                c.unpair();
-              }
-            }),
-          ]),
-          const SizedBox(height: 6),
-          Text('Syncs by itself when the app opens, comes back to the front, and every 5 minutes while open.',
-              style: ts(c: tk.faint, size: 12)),
-        ]);
+            const SizedBox(height: 4),
+            Text(c.lastSyncAt == 0 ? 'Not synced yet' : 'Last synced ${timeAgo(c.lastSyncAt)}', style: ts(c: tk.sec, size: 12.5)),
+            if (c.lastResult.isNotEmpty) Text(c.lastResult, style: ts(c: c.lastFailed ? tk.danger : tk.faint, size: 12.5)),
+            const SizedBox(height: 4),
+            ListenableBuilder(
+              listenable: Library.I,
+              builder: (_, _) {
+                final n = Db.I.outbox().length;
+                return Text(
+                  n == 0 ? 'Nothing waiting to send' : '$n change${n == 1 ? '' : 's'} waiting to send',
+                  style: ts(c: tk.faint, size: 12.5),
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Btn.primary(c.syncing ? 'Syncing…' : 'Sync now', icon: Icons.sync, onTap: c.syncing ? null : syncNow),
+                Btn('Pair again', icon: Icons.link, onTap: () => pairDialog(context)),
+                Btn.ghost(
+                  'Disconnect',
+                  icon: Icons.link_off,
+                  onTap: () async {
+                    if (await confirm(
+                      context,
+                      'Disconnect from ${c.pcName}?',
+                      'The library, history and downloaded books stay on this phone. Changes made from now on are kept and sent when you connect again.',
+                      confirmLabel: 'Disconnect',
+                    )) {
+                      c.unpair();
+                    }
+                  },
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Syncs by itself when the app opens, comes back to the front, and every 5 minutes while open.',
+              style: ts(c: tk.faint, size: 12),
+            ),
+          ],
+        );
       },
     );
   }
@@ -583,13 +629,20 @@ class DownloadBtn extends StatelessWidget {
         final d = Downloads.I;
         final it = d.itemFor(book);
         if (d.isDone(book)) {
-          return Btn('On this phone · Remove', icon: Icons.download_done, onTap: () async {
-            if (await confirm(context, 'Remove from this phone?',
+          return Btn(
+            'On this phone · Remove',
+            icon: Icons.download_done,
+            onTap: () async {
+              if (await confirm(
+                context,
+                'Remove from this phone?',
                 'The download is removed from the phone to free space. The book stays on the PC and in your library.',
-                confirmLabel: 'Remove')) {
-              d.remove([book]);
-            }
-          });
+                confirmLabel: 'Remove',
+              )) {
+                d.remove([book]);
+              }
+            },
+          );
         }
         if (it != null) {
           return Btn(
@@ -598,14 +651,18 @@ class DownloadBtn extends StatelessWidget {
             onTap: () => d.cancel(book.uid),
           );
         }
-        return Btn('Download (${humanSize(book.size)})', icon: Icons.download_outlined, onTap: () {
-          if (!SyncClient.I.paired) {
-            toast('Connect to your PC first (Settings → Connection).', ToastKind.error);
-            return;
-          }
-          d.add([book]);
-          toast('Downloading ${book.cardTitle}');
-        });
+        return Btn(
+          'Download (${humanSize(book.size)})',
+          icon: Icons.download_outlined,
+          onTap: () {
+            if (!SyncClient.I.paired) {
+              toast('Connect to your PC first (Settings → Connection).', ToastKind.error);
+              return;
+            }
+            d.add([book]);
+            toast('Downloading ${book.cardTitle}');
+          },
+        );
       },
     );
   }
@@ -624,7 +681,10 @@ class SeriesDownloads extends StatelessWidget {
         final books = [for (final v in vols) v.primary];
         final onPhone = books.where(d.isDone).length;
         final queued = books.where(d.isQueued).length;
-        final unread = [for (final v in vols) if (!v.isRead) v.primary].where((b) => !d.isDone(b) && !d.isQueued(b)).toList();
+        final unread = [
+          for (final v in vols)
+            if (!v.isRead) v.primary,
+        ].where((b) => !d.isDone(b) && !d.isQueued(b)).toList();
         final rest = books.where((b) => !d.isDone(b) && !d.isQueued(b)).toList();
         int size(List<Book> l) => l.fold(0, (a, b) => a + b.size);
         void go(List<Book> l) {
@@ -636,24 +696,42 @@ class SeriesDownloads extends StatelessWidget {
           toast('Downloading ${l.length} book${l.length == 1 ? '' : 's'}');
         }
 
-        return Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-          if (rest.isNotEmpty) Btn('Download all ${rest.length} (${humanSize(size(rest))})', icon: Icons.download_outlined, onTap: () => go(rest)),
-          if (unread.isNotEmpty && unread.length != rest.length)
-            Btn('Download unread ${unread.length} (${humanSize(size(unread))})', icon: Icons.download_outlined, onTap: () => go(unread)),
-          if (queued > 0) Btn('$queued downloading · Cancel', icon: Icons.close, onTap: () {
-            for (final b in books) {
-              d.cancel(b.uid);
-            }
-          }),
-          if (onPhone > 0)
-            Btn('$onPhone on this phone · Remove', icon: Icons.download_done, onTap: () async {
-              if (await confirm(context, 'Remove this series\' downloads?',
-                  'The $onPhone downloaded book${onPhone == 1 ? '' : 's'} are removed from the phone. They stay on the PC and in your library.',
-                  confirmLabel: 'Remove')) {
-                d.remove(books.where(d.isDone));
-              }
-            }),
-        ]);
+        return Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (rest.isNotEmpty)
+              Btn('Download all ${rest.length} (${humanSize(size(rest))})', icon: Icons.download_outlined, onTap: () => go(rest)),
+            if (unread.isNotEmpty && unread.length != rest.length)
+              Btn('Download unread ${unread.length} (${humanSize(size(unread))})', icon: Icons.download_outlined, onTap: () => go(unread)),
+            if (queued > 0)
+              Btn(
+                '$queued downloading · Cancel',
+                icon: Icons.close,
+                onTap: () {
+                  for (final b in books) {
+                    d.cancel(b.uid);
+                  }
+                },
+              ),
+            if (onPhone > 0)
+              Btn(
+                '$onPhone on this phone · Remove',
+                icon: Icons.download_done,
+                onTap: () async {
+                  if (await confirm(
+                    context,
+                    'Remove this series\' downloads?',
+                    'The $onPhone downloaded book${onPhone == 1 ? '' : 's'} are removed from the phone. They stay on the PC and in your library.',
+                    confirmLabel: 'Remove',
+                  )) {
+                    d.remove(books.where(d.isDone));
+                  }
+                },
+              ),
+          ],
+        );
       },
     );
   }
@@ -671,43 +749,56 @@ class DownloadsPage extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 20),
           children: [
-            Row(children: [
-              Text('Downloads', style: ts(size: 18, w: FontWeight.w700)),
-              const SizedBox(width: 8),
-              Text('${done.length} on this phone · ${humanSize(d.usedBytes)}', style: ts(c: tk.faint, tab: true)),
-            ]),
+            Row(
+              children: [
+                Text('Downloads', style: ts(size: 18, w: FontWeight.w700)),
+                const SizedBox(width: 8),
+                Text('${done.length} on this phone · ${humanSize(d.usedBytes)}', style: ts(c: tk.faint, tab: true)),
+              ],
+            ),
             const SizedBox(height: 4),
-            Text('Pick books or series to download from their pages. Nothing is downloaded by itself.',
-                style: ts(c: tk.faint, size: 12.5)),
+            Text('Pick books or series to download from their pages. Nothing is downloaded by itself.', style: ts(c: tk.faint, size: 12.5)),
             const SizedBox(height: 12),
             if (d.queue.isNotEmpty) ...[
               PanelBox(
                 padding: const EdgeInsets.all(12),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(
-                      child: Text(
-                        '${d.paused ? 'Paused' : 'Downloading'} ${d.queue.length} book${d.queue.length == 1 ? '' : 's'} · ${humanSize(d.queuedBytes)} left',
-                        style: ts(w: FontWeight.w600),
-                      ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${d.paused ? 'Paused' : 'Downloading'} ${d.queue.length} book${d.queue.length == 1 ? '' : 's'} · ${humanSize(d.queuedBytes)} left',
+                            style: ts(w: FontWeight.w600),
+                          ),
+                        ),
+                        Text('${(d.batchFraction * 100).floor()}%', style: ts(w: FontWeight.w600, tab: true)),
+                      ],
                     ),
-                    Text('${(d.batchFraction * 100).floor()}%', style: ts(w: FontWeight.w600, tab: true)),
-                  ]),
-                  const SizedBox(height: 6),
-                  Progress(value: d.batchFraction),
-                  const SizedBox(height: 5),
-                  Text(
-                    '${formatDuration(d.batchElapsed)} so far · '
-                    '${d.batchTimeLeft == null ? 'working out time left' : humanLeft(d.batchTimeLeft!)}',
-                    style: ts(c: tk.faint, size: 12, tab: true),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(spacing: 8, children: [
-                    Btn(d.paused ? 'Resume' : 'Pause', icon: d.paused ? Icons.play_arrow : Icons.pause, dense: true,
-                        onTap: () => d.setPaused(!d.paused)),
-                    Btn.ghost('Cancel all', icon: Icons.close, dense: true, onTap: d.cancelAll),
-                  ]),
-                ]),
+                    const SizedBox(height: 6),
+                    Progress(value: d.batchFraction),
+                    const SizedBox(height: 5),
+                    Text(
+                      '${formatDuration(d.batchElapsed)} so far · '
+                      '${d.batchTimeLeft == null ? 'working out time left' : humanLeft(d.batchTimeLeft!)}',
+                      style: ts(c: tk.faint, size: 12, tab: true),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        Btn(
+                          d.paused ? 'Resume' : 'Pause',
+                          icon: d.paused ? Icons.play_arrow : Icons.pause,
+                          dense: true,
+                          onTap: () => d.setPaused(!d.paused),
+                        ),
+                        Btn.ghost('Cancel all', icon: Icons.close, dense: true, onTap: d.cancelAll),
+                      ],
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               for (final it in d.queue) _QueueRow(it),
@@ -722,17 +813,30 @@ class DownloadsPage extends StatelessWidget {
                 ),
               ),
             if (done.isNotEmpty) ...[
-              Row(children: [
-                Text('On this phone', style: ts(w: FontWeight.w600, c: tk.sec)),
-                const Spacer(),
-                Btn.ghost('Remove all', dense: true, onTap: () async {
-                  if (await confirm(context, 'Remove all downloads?',
-                      'All ${done.length} downloaded books (${humanSize(d.usedBytes)}) are removed from this phone. They stay on the PC and in your library.',
-                      confirmLabel: 'Remove all', danger: true)) {
-                    d.removeAll();
-                  }
-                }),
-              ]),
+              Row(
+                children: [
+                  Text(
+                    'On this phone',
+                    style: ts(w: FontWeight.w600, c: tk.sec),
+                  ),
+                  const Spacer(),
+                  Btn.ghost(
+                    'Remove all',
+                    dense: true,
+                    onTap: () async {
+                      if (await confirm(
+                        context,
+                        'Remove all downloads?',
+                        'All ${done.length} downloaded books (${humanSize(d.usedBytes)}) are removed from this phone. They stay on the PC and in your library.',
+                        confirmLabel: 'Remove all',
+                        danger: true,
+                      )) {
+                        d.removeAll();
+                      }
+                    },
+                  ),
+                ],
+              ),
               const SizedBox(height: 6),
               for (final x in done) _DoneRow(x),
             ],
@@ -751,30 +855,44 @@ class _QueueRow extends StatelessWidget {
     final running = it.state == DlState.running;
     final left = it.timeLeft;
     final status = switch (it.state) {
-      DlState.running => '${humanSize(it.received)} of ${humanSize(it.total)} · '
-          '${humanSize(it.speed)}/s · ${formatDuration(it.elapsed)} so far'
-          '${left == null ? '' : ' · ${humanLeft(left)}'}',
+      DlState.running =>
+        '${humanSize(it.received)} of ${humanSize(it.total)} · '
+            '${humanSize(it.speed)}/s · ${formatDuration(it.elapsed)} so far'
+            '${left == null ? '' : ' · ${humanLeft(left)}'}',
       DlState.queued => 'Queued · ${humanSize(it.total)}',
       DlState.waiting => '${it.error ?? 'Waiting for the PC'} · carries on after the next sync',
       DlState.failed => 'Failed: ${it.error}',
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(child: Text(it.title, style: ts(w: FontWeight.w600), overflow: TextOverflow.ellipsis)),
-              if (running) Text('${(it.fraction * 100).floor()}%', style: ts(tab: true, w: FontWeight.w600)),
-            ]),
-            const SizedBox(height: 4),
-            Progress(value: running || it.received > 0 ? it.fraction : 0, height: 4),
-            const SizedBox(height: 3),
-            Text(status, style: ts(size: 12, c: it.state == DlState.failed ? tk.danger : tk.faint, tab: true)),
-          ]),
-        ),
-        IconBtn(Icons.close, tooltip: 'Cancel', onTap: () => Downloads.I.cancel(it.uid)),
-      ]),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        it.title,
+                        style: ts(w: FontWeight.w600),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (running) Text('${(it.fraction * 100).floor()}%', style: ts(tab: true, w: FontWeight.w600)),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Progress(value: running || it.received > 0 ? it.fraction : 0, height: 4),
+                const SizedBox(height: 3),
+                Text(status, style: ts(size: 12, c: it.state == DlState.failed ? tk.danger : tk.faint, tab: true)),
+              ],
+            ),
+          ),
+          IconBtn(Icons.close, tooltip: 'Cancel', onTap: () => Downloads.I.cancel(it.uid)),
+        ],
+      ),
     );
   }
 }
@@ -787,31 +905,53 @@ class _DoneRow extends StatelessWidget {
     final b = Library.I.books.where((b) => b.uid == x.uid).firstOrNull;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.line.withValues(alpha: 0.55)))),
-      child: Row(children: [
-        if (b != null)
-          GestureDetector(
-            onTap: () {
-              final v = Library.I.volumeOf(b);
-              if (v != null) Nav.I.openVolume(v);
-            },
-            child: SizedBox(width: 36, height: 54, child: ClipRRect(borderRadius: BorderRadius.circular(3), child: BookCover(book: b, width: 36))),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: tk.line.withValues(alpha: 0.55))),
+      ),
+      child: Row(
+        children: [
+          if (b != null)
+            GestureDetector(
+              onTap: () {
+                final v = Library.I.volumeOf(b);
+                if (v != null) Nav.I.openVolume(v);
+              },
+              child: SizedBox(
+                width: 36,
+                height: 54,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: BookCover(book: b, width: 36),
+                ),
+              ),
+            ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  x.title,
+                  style: ts(w: FontWeight.w600),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text('${humanSize(x.size)} · downloaded ${dateText(x.at)}', style: ts(size: 12, c: tk.faint)),
+              ],
+            ),
           ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(x.title, style: ts(w: FontWeight.w600), overflow: TextOverflow.ellipsis),
-            Text('${humanSize(x.size)} · downloaded ${dateText(x.at)}', style: ts(size: 12, c: tk.faint)),
-          ]),
-        ),
-        IconBtn(Icons.delete_outline, tooltip: 'Remove from this phone', onTap: () {
-          if (b != null) {
-            Downloads.I.remove([b]);
-          } else {
-            Downloads.I.forget(x.uid);
-          }
-        }),
-      ]),
+          IconBtn(
+            Icons.delete_outline,
+            tooltip: 'Remove from this phone',
+            onTap: () {
+              if (b != null) {
+                Downloads.I.remove([b]);
+              } else {
+                Downloads.I.forget(x.uid);
+              }
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -863,9 +1003,11 @@ class _FetchDialogState extends State<_FetchDialog> {
       if (mounted && !gone) Navigator.pop(context, path);
     } catch (e) {
       if (mounted && !gone) {
-        setState(() => error = e is SocketException
-            ? 'The PC can\'t be reached, and this book isn\'t downloaded. Download it at home to read it here.'
-            : '$e');
+        setState(
+          () => error = e is SocketException
+              ? 'The PC can\'t be reached, and this book isn\'t downloaded. Download it at home to read it here.'
+              : '$e',
+        );
       }
     }
   }
@@ -877,30 +1019,39 @@ class _FetchDialogState extends State<_FetchDialog> {
     final left = f == null || f <= 0 || secs < 0.5 ? null : Duration(seconds: (secs / f * (1 - f)).round());
     return AppDialog(
       title: 'Opening from the PC',
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Text('${widget.b.cardTitle} isn\'t downloaded, so it\'s read from the PC.', style: ts(c: tk.sec)),
-        const SizedBox(height: 12),
-        if (error != null)
-          Text(error!, style: ts(c: tk.danger))
-        else ...[
-          Row(children: [
-            Expanded(child: Progress(value: f)),
-            const SizedBox(width: 10),
-            Text(f == null ? '' : '${(f * 100).floor()}%', style: ts(tab: true, w: FontWeight.w600)),
-          ]),
-          const SizedBox(height: 6),
-          Text(
-            '${humanSize(got)}${total > 0 ? ' of ${humanSize(total)}' : ''} · ${formatDuration(Duration(milliseconds: (secs * 1000).round()))} so far'
-            '${left == null ? '' : ' · ${humanLeft(left)}'}',
-            style: ts(c: tk.faint, size: 12.5, tab: true),
-          ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${widget.b.cardTitle} isn\'t downloaded, so it\'s read from the PC.', style: ts(c: tk.sec)),
+          const SizedBox(height: 12),
+          if (error != null)
+            Text(error!, style: ts(c: tk.danger))
+          else ...[
+            Row(
+              children: [
+                Expanded(child: Progress(value: f)),
+                const SizedBox(width: 10),
+                Text(f == null ? '' : '${(f * 100).floor()}%', style: ts(tab: true, w: FontWeight.w600)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${humanSize(got)}${total > 0 ? ' of ${humanSize(total)}' : ''} · ${formatDuration(Duration(milliseconds: (secs * 1000).round()))} so far'
+              '${left == null ? '' : ' · ${humanLeft(left)}'}',
+              style: ts(c: tk.faint, size: 12.5, tab: true),
+            ),
+          ],
         ],
-      ]),
+      ),
       actions: [
-        Btn(error == null ? 'Cancel' : 'Close', onTap: () {
-          gone = true;
-          Navigator.pop(context);
-        }),
+        Btn(
+          error == null ? 'Cancel' : 'Close',
+          onTap: () {
+            gone = true;
+            Navigator.pop(context);
+          },
+        ),
       ],
     );
   }

@@ -25,7 +25,11 @@ class FileAssoc {
 
   static Future<String?> _query(String key, [String? value]) async {
     try {
-      final r = await Process.run('reg', ['query', key, if (value == null) '/ve' else ...['/v', value]]);
+      final r = await Process.run('reg', [
+        'query',
+        key,
+        if (value == null) '/ve' else ...['/v', value],
+      ]);
       if (r.exitCode != 0) return null;
       final line = (r.stdout as String).split('\n').firstWhere((l) => l.contains('REG_'), orElse: () => '');
       final i = line.indexOf('REG_SZ');
@@ -38,25 +42,47 @@ class FileAssoc {
   /// Is Sable registered as able to open ebooks, from where it is now?
   static Future<bool> registered() async {
     if (!Platform.isWindows) return false;
-    final cmd = await _query(r'HKCU\Software\Classes\' '$progId' r'\shell\open\command');
+    final cmd = await _query(
+      r'HKCU\Software\Classes\'
+      '$progId'
+      r'\shell\open\command',
+    );
     return cmd != null && cmd.toLowerCase().contains(exe.toLowerCase());
   }
 
   /// Was Sable registered before (maybe from an older folder)?
   static Future<bool> wasRegistered() async =>
-      Platform.isWindows && await _query(r'HKCU\Software\Classes\' '$progId' r'\shell\open\command') != null;
+      Platform.isWindows &&
+      await _query(
+            r'HKCU\Software\Classes\'
+            '$progId'
+            r'\shell\open\command',
+          ) !=
+          null;
 
   /// Registers (or re-registers, after the app moved) Sable for ebook files.
   static Future<bool> register() async {
     if (!Platform.isWindows) return false;
-    final cls = r'HKCU\Software\Classes\' '$progId';
+    final cls =
+        r'HKCU\Software\Classes\'
+        '$progId';
     final open = '"$exe" "%1"';
     var ok = await _reg(['add', cls, '/ve', '/d', 'Ebook', '/f']);
     ok &= await _reg(['add', '$cls\\DefaultIcon', '/ve', '/d', '"$exe",0', '/f']);
     ok &= await _reg(['add', '$cls\\shell\\open\\command', '/ve', '/d', open, '/f']);
     // Shown in "Open with" for each type.
     for (final e in exts) {
-      ok &= await _reg(['add', r'HKCU\Software\Classes\' '$e' r'\OpenWithProgids', '/v', progId, '/t', 'REG_NONE', '/f']);
+      ok &= await _reg([
+        'add',
+        r'HKCU\Software\Classes\'
+            '$e'
+            r'\OpenWithProgids',
+        '/v',
+        progId,
+        '/t',
+        'REG_NONE',
+        '/f',
+      ]);
     }
     // Listed in Windows' Default apps.
     const caps = r'HKCU\Software\Sable\Capabilities';
@@ -66,7 +92,9 @@ class FileAssoc {
       ok &= await _reg(['add', '$caps\\FileAssociations', '/v', e, '/d', progId, '/f']);
     }
     ok &= await _reg(['add', r'HKCU\Software\RegisteredApplications', '/v', 'Sable', '/d', r'Software\Sable\Capabilities', '/f']);
-    final app = r'HKCU\Software\Classes\Applications\' '${exe.split(r'\').last}';
+    final app =
+        r'HKCU\Software\Classes\Applications\'
+        '${exe.split(r'\').last}';
     ok &= await _reg(['add', '$app\\shell\\open\\command', '/ve', '/d', open, '/f']);
     for (final e in exts) {
       ok &= await _reg(['add', '$app\\SupportedTypes', '/v', e, '/d', '', '/f']);

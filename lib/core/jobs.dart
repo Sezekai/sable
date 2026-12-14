@@ -93,8 +93,7 @@ class Jobs extends ChangeNotifier {
     if (current == null) _next();
   }
 
-  bool isQueued(String name) =>
-      current?.name == name || queue.any((j) => j.name == name);
+  bool isQueued(String name) => current?.name == name || queue.any((j) => j.name == name);
 
   Future<void> _next() async {
     if (queue.isEmpty) {
@@ -113,9 +112,7 @@ class Jobs extends ChangeNotifier {
     try {
       final result = await job.run(job);
       final took = _fmt(job.elapsed);
-      lastResult = job.cancelled
-          ? 'Stopped: ${job.name} · work done so far is kept'
-          : 'Finished: ${result ?? job.name} · took $took';
+      lastResult = job.cancelled ? 'Stopped: ${job.name} · work done so far is kept' : 'Finished: ${result ?? job.name} · took $took';
       lastFailed = false;
       AppLog.I.info(lastResult);
     } catch (e, st) {

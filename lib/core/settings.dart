@@ -26,11 +26,8 @@ class LibFolder {
   bool collection;
 
   Map<String, dynamic> toJson() => {'path': path, 'kind': kind.name, 'collection': collection};
-  static LibFolder fromJson(Map m) => LibFolder(
-    m['path'] as String? ?? '',
-    kind: Kind.byName(m['kind'] as String?),
-    collection: m['collection'] as bool? ?? false,
-  );
+  static LibFolder fromJson(Map m) =>
+      LibFolder(m['path'] as String? ?? '', kind: Kind.byName(m['kind'] as String?), collection: m['collection'] as bool? ?? false);
 }
 
 enum PageLayout { auto, one, two }
@@ -79,14 +76,27 @@ class ReadingStyle {
   bool scrollBottom = true;
 
   /// The "Text and spacing" options; the rest are the reader's Settings.
-  static const textKeys = ['font', 'size', 'spacing', 'wordSpacing', 'paraSpacing', 'marginXPct', 'marginYPct', 'indent', 'publisherStyles'];
+  static const textKeys = [
+    'font',
+    'size',
+    'spacing',
+    'wordSpacing',
+    'paraSpacing',
+    'marginXPct',
+    'marginYPct',
+    'indent',
+    'publisherStyles',
+  ];
 
   ReadingStyle copy() => ReadingStyle()..apply(toJson());
 
   /// Takes these options (or all but these, with [except]) from [from].
   void take(ReadingStyle from, List<String> keys, {bool except = false}) {
     final m = from.toJson();
-    apply({for (final e in m.entries) if (keys.contains(e.key) != except) e.key: e.value});
+    apply({
+      for (final e in m.entries)
+        if (keys.contains(e.key) != except) e.key: e.value,
+    });
   }
 
   bool same(ReadingStyle o) => jsonEncode(toJson()) == jsonEncode(o.toJson());

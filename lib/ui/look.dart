@@ -36,21 +36,21 @@ class Tokens {
   });
 
   Map<String, Color> toMap() => {
-        'ground': ground,
-        'rail': rail,
-        'panel': panel,
-        'raised': raised,
-        'raised2': raised2,
-        'field': field,
-        'line': line,
-        'line2': line2,
-        'text': text,
-        'sec': sec,
-        'faint': faint,
-        'pageBg': pageBg,
-        'pageFg': pageFg,
-        'pageMuted': pageMuted,
-      };
+    'ground': ground,
+    'rail': rail,
+    'panel': panel,
+    'raised': raised,
+    'raised2': raised2,
+    'field': field,
+    'line': line,
+    'line2': line2,
+    'text': text,
+    'sec': sec,
+    'faint': faint,
+    'pageBg': pageBg,
+    'pageFg': pageFg,
+    'pageMuted': pageMuted,
+  };
 
   /// These colours with some replaced (the user's edits to a theme).
   Tokens withOverrides(Map<String, String> o) {
@@ -177,6 +177,7 @@ class Look extends ChangeNotifier {
   /// How big the reader's bars, panels and status line are, on top of [appScale].
   double readerScale = defaultReaderScale;
   static const defaultAppScale = 1.0;
+
   /// Phones already draw controls at a touch-friendly size.
   static final defaultReaderScale = isPhone ? 1.0 : 1.25;
 
@@ -225,14 +226,14 @@ class Look extends ChangeNotifier {
 
   /// Colours for the book page, sent to the reader.
   Map<String, String> readerTheme() => {
-        'bg': colorHex(t.pageBg),
-        'fg': colorHex(t.pageFg),
-        'muted': colorHex(t.pageMuted),
-        'link': colorHex(Color.lerp(acc, Colors.white, 0.25)!),
-        'accent': colorHex(acc),
-        // The star field behind the page (Starlight only), as a share of the usual amount.
-        'stars': '${starlight ? stars : 0}',
-      };
+    'bg': colorHex(t.pageBg),
+    'fg': colorHex(t.pageFg),
+    'muted': colorHex(t.pageMuted),
+    'link': colorHex(Color.lerp(acc, Colors.white, 0.25)!),
+    'accent': colorHex(acc),
+    // The star field behind the page (Starlight only), as a share of the usual amount.
+    'stars': '${starlight ? stars : 0}',
+  };
 
   void load() {
     try {
@@ -275,17 +276,19 @@ class Look extends ChangeNotifier {
 
   void save() {
     try {
-      writeStringSafelySync(AppPaths.I.appearanceFile,
-          const JsonEncoder.withIndent('  ').convert({
-            'version': 2,
-            'theme': theme,
-            'accents': accents,
-            'customAccents': customAccents,
-            'overrides': overrides,
-            'appScale': appScale,
-            'readerScale': readerScale,
-            'stars': stars,
-          }));
+      writeStringSafelySync(
+        AppPaths.I.appearanceFile,
+        const JsonEncoder.withIndent('  ').convert({
+          'version': 2,
+          'theme': theme,
+          'accents': accents,
+          'customAccents': customAccents,
+          'overrides': overrides,
+          'appScale': appScale,
+          'readerScale': readerScale,
+          'stars': stars,
+        }),
+      );
     } catch (_) {}
     notifyListeners();
   }
@@ -381,7 +384,10 @@ class Look extends ChangeNotifier {
       highlightColor: Colors.transparent,
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
-            color: t.raised2, borderRadius: BorderRadius.circular(rControl), border: Border.all(color: t.line2)),
+          color: t.raised2,
+          borderRadius: BorderRadius.circular(rControl),
+          border: Border.all(color: t.line2),
+        ),
         textStyle: TextStyle(color: t.text, fontSize: fontSize - 1, fontFamily: family),
         waitDuration: const Duration(milliseconds: 500),
       ),
@@ -413,7 +419,10 @@ class Look extends ChangeNotifier {
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: t.panel,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(rPanel), side: BorderSide(color: t.line2)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(rPanel),
+          side: BorderSide(color: t.line2),
+        ),
         textStyle: TextStyle(color: t.text, fontSize: fontSize, fontFamily: family),
       ),
       textSelectionTheme: TextSelectionThemeData(cursorColor: acc, selectionColor: tint(t.field, 0.35)),
@@ -431,8 +440,9 @@ double contrast(Color a, Color b) {
 class StarField extends StatelessWidget {
   const StarField({super.key});
   @override
-  Widget build(BuildContext context) =>
-      IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _StarPainter(Look.I.acc, Look.I.stars))));
+  Widget build(BuildContext context) => IgnorePointer(
+    child: RepaintBoundary(child: CustomPaint(painter: _StarPainter(Look.I.acc, Look.I.stars))),
+  );
 }
 
 class _StarPainter extends CustomPainter {
@@ -478,24 +488,26 @@ class UiScale extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if ((scale - 1).abs() < 0.001) return child;
-    return LayoutBuilder(builder: (context, box) {
-      final mq = MediaQuery.of(context);
-      final w = box.maxWidth / scale, h = box.maxHeight / scale;
-      return Transform.scale(
-        scale: scale,
-        alignment: Alignment.topLeft,
-        child: OverflowBox(
+    return LayoutBuilder(
+      builder: (context, box) {
+        final mq = MediaQuery.of(context);
+        final w = box.maxWidth / scale, h = box.maxHeight / scale;
+        return Transform.scale(
+          scale: scale,
           alignment: Alignment.topLeft,
-          minWidth: w,
-          maxWidth: w,
-          minHeight: h,
-          maxHeight: h,
-          child: MediaQuery(
-            data: mq.copyWith(size: Size(w, h), devicePixelRatio: mq.devicePixelRatio * scale),
-            child: child,
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: w,
+            maxWidth: w,
+            minHeight: h,
+            maxHeight: h,
+            child: MediaQuery(
+              data: mq.copyWith(size: Size(w, h), devicePixelRatio: mq.devicePixelRatio * scale),
+              child: child,
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }

@@ -5,6 +5,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/platform.dart';
+import '../core/updates.dart';
+
 import 'look.dart';
 
 Tokens get tk => Look.I.t;
@@ -35,9 +38,7 @@ class Btn extends StatefulWidget {
 
   const Btn.primary(this.label, {super.key, this.onTap, this.icon, this.tooltip, this.dense = false, this.big = false})
     : kind = BtnKind.primary;
-  const Btn.ghost(this.label, {super.key, this.onTap, this.icon, this.tooltip, this.dense = false})
-    : kind = BtnKind.ghost,
-      big = false;
+  const Btn.ghost(this.label, {super.key, this.onTap, this.icon, this.tooltip, this.dense = false}) : kind = BtnKind.ghost, big = false;
 
   @override
   State<Btn> createState() => _BtnState();
@@ -95,10 +96,18 @@ class _BtnState extends State<Btn> {
           if (widget.icon != null && widget.label.isNotEmpty) SizedBox(width: widget.big ? 10 : 6),
           if (widget.label.isNotEmpty && widget.big)
             Flexible(
-              child: Text(widget.label, style: ts(w: FontWeight.w600, c: fg, size: 16), overflow: TextOverflow.ellipsis),
+              child: Text(
+                widget.label,
+                style: ts(w: FontWeight.w600, c: fg, size: 16),
+                overflow: TextOverflow.ellipsis,
+              ),
             )
           else if (widget.label.isNotEmpty)
-            Text(widget.label, style: ts(w: FontWeight.w600, c: fg), overflow: TextOverflow.ellipsis),
+            Text(
+              widget.label,
+              style: ts(w: FontWeight.w600, c: fg),
+              overflow: TextOverflow.ellipsis,
+            ),
         ],
       ),
     );
@@ -202,7 +211,11 @@ class Seg<T> extends StatelessWidget {
       builder: (context, box) {
         var natural = 6.0;
         for (final it in items) {
-          final tp = TextPainter(text: TextSpan(text: it.$2, style: _style(false)), textDirection: TextDirection.ltr, maxLines: 1)..layout();
+          final tp = TextPainter(
+            text: TextSpan(text: it.$2, style: _style(false)),
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+          )..layout();
           natural += tp.width + 20;
         }
         final squeeze = box.hasBoundedWidth && natural > box.maxWidth;
@@ -218,10 +231,7 @@ class Seg<T> extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: spread ? 4 : 10),
                 alignment: Alignment.center,
                 // The chosen one carries the accent gradient (the logo's colours).
-                decoration: BoxDecoration(
-                  gradient: on ? lk.grad : null,
-                  borderRadius: BorderRadius.circular(lk.rControl - 1),
-                ),
+                decoration: BoxDecoration(gradient: on ? lk.grad : null, borderRadius: BorderRadius.circular(lk.rControl - 1)),
                 child: spread ? FittedBox(fit: BoxFit.scaleDown, child: label) : label,
               ),
             ),
@@ -239,9 +249,7 @@ class Seg<T> extends StatelessWidget {
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final it in items) spread ? Expanded(child: item(it)) : item(it),
-            ],
+            children: [for (final it in items) spread ? Expanded(child: item(it)) : item(it)],
           ),
         );
       },
@@ -251,7 +259,16 @@ class Seg<T> extends StatelessWidget {
 
 /// A drop-down styled like the other controls.
 class Drop<T> extends StatelessWidget {
-  const Drop({super.key, required this.value, required this.items, required this.onChanged, this.width, this.icon, this.tooltip, this.prefix});
+  const Drop({
+    super.key,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    this.width,
+    this.icon,
+    this.tooltip,
+    this.prefix,
+  });
   final String? prefix;
 
   /// Shown before the choice, to say what it's for (such as sorting).
@@ -290,7 +307,16 @@ class Drop<T> extends StatelessWidget {
             if (icon != null) ...[Icon(icon, size: 15, color: tk.sec), const SizedBox(width: 6)],
             Flexible(
               child: Text.rich(
-                TextSpan(children: [if (prefix != null) TextSpan(text: prefix, style: ts(c: tk.sec)), TextSpan(text: label)]),
+                TextSpan(
+                  children: [
+                    if (prefix != null)
+                      TextSpan(
+                        text: prefix,
+                        style: ts(c: tk.sec),
+                      ),
+                    TextSpan(text: label),
+                  ],
+                ),
                 style: ts(),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -303,6 +329,11 @@ class Drop<T> extends StatelessWidget {
     );
   }
 }
+
+/// When something was last typed into a text box: single-key shortcuts wait a
+/// moment after typing, so a letter typed just as the box lost focus doesn't
+/// hide the side menu or the panels.
+DateTime lastTyped = DateTime(0);
 
 class Field extends StatelessWidget {
   const Field({
@@ -341,7 +372,10 @@ class Field extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         autofocus: autofocus,
-        onChanged: onChanged,
+        onChanged: (v) {
+          lastTyped = DateTime.now();
+          onChanged?.call(v);
+        },
         onSubmitted: onSubmitted,
         style: ts(mono: mono),
         textAlignVertical: TextAlignVertical.center,
@@ -367,7 +401,10 @@ class Field extends StatelessWidget {
                               controller!.clear();
                               onClear!();
                             },
-                            child: Tooltip(message: 'Clear', child: Icon(Icons.close, size: 16, color: tk.sec)),
+                            child: Tooltip(
+                              message: 'Clear',
+                              child: Icon(Icons.close, size: 16, color: tk.sec),
+                            ),
                           ),
                         ),
                 ),
@@ -593,8 +630,7 @@ class SableLogo extends StatelessWidget {
   const SableLogo({super.key, this.size = 20});
   final double size;
   @override
-  Widget build(BuildContext context) =>
-      Image.asset('assets/icon.png', width: size, height: size, filterQuality: FilterQuality.medium);
+  Widget build(BuildContext context) => Image.asset('assets/icon.png', width: size, height: size, filterQuality: FilterQuality.medium);
 }
 
 class PanelBox extends StatelessWidget {
@@ -1169,13 +1205,12 @@ class _ColourDialogState extends State<_ColourDialog> {
   }
 }
 
-
 /// Mouse-wheel scrolling like a web browser: each notch moves about 120
 /// pixels, glided over a few frames; spinning the wheel quickly piles the
 /// notches up so it covers ground fast, and the motion never restarts or
 /// stutters between notches. Touch, trackpads and dragging work as usual.
 class SmoothScroll extends ScrollController {
-  SmoothScroll({this.speed = 2.2, this.ctrlZooms = false});
+  SmoothScroll({this.speed = 2.6, this.ctrlZooms = false});
 
   /// True while a wheel scroll is gliding (and a moment after).
   static bool wheeling = false;
@@ -1200,9 +1235,11 @@ class _SmoothPosition extends ScrollPositionWithSingleContext {
   _SmoothPosition(this.owner, {required super.physics, required super.context, super.oldPosition, super.debugLabel});
   final SmoothScroll owner;
   Ticker? _ticker;
-  double _goal = 0;
+  double _goal = 0, _x = 0, _v = 0;
   Duration _last = Duration.zero;
   bool _gliding = false;
+  DateTime _lastNotch = DateTime(0);
+  int _streak = 0;
 
   @override
   void pointerScroll(double delta) {
@@ -1210,10 +1247,22 @@ class _SmoothPosition extends ScrollPositionWithSingleContext {
     if (owner.ctrlZooms && HardwareKeyboard.instance.isControlPressed) return;
     if (!hasContentDimensions) return;
     SmoothScroll._wheel();
-    // Turning the other way starts from where it is now.
-    if (!_gliding || (delta > 0) != (_goal > pixels)) _goal = pixels;
-    _goal = (_goal + delta * owner.speed).clamp(minScrollExtent, maxScrollExtent);
-    if ((_goal - pixels).abs() < 0.5) return;
+    // Turning the wheel quickly goes further with each notch (up to 3 times).
+    final now = DateTime.now();
+    _streak = now.difference(_lastNotch) < const Duration(milliseconds: 140) ? _streak + 1 : 0;
+    _lastNotch = now;
+    final boost = 1 + math.min(_streak, 8) * 0.25;
+    if (!_gliding) {
+      _x = pixels;
+      _v = 0;
+      _goal = pixels;
+    } else if ((delta > 0) != (_goal > _x)) {
+      // Turning the other way: from where it is now, at rest.
+      _goal = _x;
+      _v = 0;
+    }
+    _goal = (_goal + delta * owner.speed * boost).clamp(minScrollExtent, maxScrollExtent);
+    if ((_goal - _x).abs() < 0.5) return;
     _ticker ??= context.vsync.createTicker(_tick);
     if (!_ticker!.isActive) {
       _last = Duration.zero;
@@ -1222,24 +1271,34 @@ class _SmoothPosition extends ScrollPositionWithSingleContext {
     }
   }
 
+  // A critically damped spring pulls the list toward where it's heading: it
+  // speeds up smoothly from rest (no sudden lurch at the start of a notch),
+  // keeps its speed when more notches come, and settles without overshooting.
+  static const _w = 24.0; // how stiff: about 90% of the way in 0.16 s
   void _tick(Duration now) {
     // Something else took over (a drag, the scrollbar, a jump).
     if (!_gliding || activity is! IdleScrollActivity || !hasContentDimensions) return _stop();
-    final dt = _last == Duration.zero ? 16.0 : (now - _last).inMicroseconds / 1000.0;
+    final dt = (_last == Duration.zero ? 16.0 : (now - _last).inMicroseconds / 1000.0).clamp(1.0, 50.0) / 1000.0;
     _last = now;
-    final goal = _snap(_goal.clamp(minScrollExtent, maxScrollExtent));
-    final left = goal - pixels;
-    if (left.abs() < 0.75) {
-      jumpTo(goal);
+    final goal = _goal.clamp(minScrollExtent, maxScrollExtent);
+    final steps = (dt / 0.004).ceil();
+    final h = dt / steps;
+    for (var i = 0; i < steps; i++) {
+      final a = _w * _w * (goal - _x) - 2 * _w * _v;
+      _v += a * h;
+      _x += _v * h;
+    }
+    if (_x <= minScrollExtent || _x >= maxScrollExtent) {
+      _x = _x.clamp(minScrollExtent, maxScrollExtent);
+      _v = 0;
+    }
+    SmoothScroll._wheel();
+    if ((goal - _x).abs() < 0.5 && _v.abs() < 8) {
+      jumpTo(_snap(goal));
       return _stop();
     }
-    // Eases toward the goal: about 90% of the way in 150 ms. Each step lands on
-    // a whole screen pixel, so pictures don't shimmer as they move.
-    final f = 1 - math.exp(-dt.clamp(1, 50) / 65);
-    SmoothScroll._wheel();
-    var next = _snap(pixels + left * f);
-    if (next == pixels) next = _snap(pixels + left.sign / _dpr);
-    jumpTo(next);
+    // Each step lands on a whole screen pixel, so pictures don't shimmer.
+    jumpTo(_snap(_x));
   }
 
   double get _dpr => WidgetsBinding.instance.platformDispatcher.views.first.devicePixelRatio;
@@ -1247,6 +1306,7 @@ class _SmoothPosition extends ScrollPositionWithSingleContext {
 
   void _stop() {
     _gliding = false;
+    _v = 0;
     _ticker?.stop();
   }
 
@@ -1259,7 +1319,7 @@ class _SmoothPosition extends ScrollPositionWithSingleContext {
 
 /// Gives a scrollable its own [SmoothScroll] (kept across rebuilds).
 class Smooth extends StatefulWidget {
-  const Smooth({super.key, required this.builder, this.speed = 2.2});
+  const Smooth({super.key, required this.builder, this.speed = 2.6});
   final Widget Function(ScrollController controller) builder;
   final double speed;
   @override
@@ -1276,4 +1336,88 @@ class _SmoothState extends State<Smooth> {
 
   @override
   Widget build(BuildContext context) => widget.builder(c);
+}
+
+/// A main page (history, stats, settings): a margin round it, and on the PC a
+/// readable width in the middle of the window.
+class PageFrame extends StatelessWidget {
+  const PageFrame({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    if (isPhone) return Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 8), child: child);
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1240),
+        child: Padding(padding: const EdgeInsets.fromLTRB(32, 24, 32, 10), child: child),
+      ),
+    );
+  }
+}
+
+/// A cover that grows a touch while hovered. It only sets up its animation
+/// once it's first hovered, so a screenful of tiles costs nothing extra.
+class HoverZoom extends StatefulWidget {
+  const HoverZoom({super.key, required this.on, required this.child, this.scale = 1.05});
+  final bool on;
+  final Widget child;
+  final double scale;
+  @override
+  State<HoverZoom> createState() => _HoverZoomState();
+}
+
+class _HoverZoomState extends State<HoverZoom> {
+  bool used = false;
+  @override
+  Widget build(BuildContext context) {
+    if (widget.on) used = true;
+    if (!used) return widget.child;
+    return AnimatedScale(
+      scale: widget.on ? widget.scale : 1,
+      duration: const Duration(milliseconds: 130),
+      curve: Curves.easeOut,
+      child: widget.child,
+    );
+  }
+}
+
+/// "A new Sable is out": shown at the bottom once an update is found, with a
+/// button that opens its download page. Closed with ×, until the next start.
+class UpdateBanner extends StatelessWidget {
+  const UpdateBanner({super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Updates.I,
+    builder: (context, _) {
+      final u = Updates.I;
+      if (!u.available || u.dismissed) return const SizedBox.shrink();
+      return Container(
+        margin: EdgeInsets.fromLTRB(isPhone ? 8 : 12, 0, isPhone ? 8 : 12, 6),
+        padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+        decoration: BoxDecoration(
+          color: tk.raised,
+          borderRadius: BorderRadius.circular(lk.rPanel),
+          border: Border.all(color: lk.acc.withValues(alpha: 0.6)),
+        ),
+        child: Row(
+          children: [
+            GradIcon(Icons.system_update_alt, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Sable ${u.latest} is out (you have $appVersion).',
+                style: ts(w: FontWeight.w600),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            Btn.primary('Update', icon: Icons.open_in_new, dense: true, onTap: u.openPage),
+            const SizedBox(width: 4),
+            IconBtn(Icons.close, tooltip: 'Not now', onTap: u.dismiss),
+          ],
+        ),
+      );
+    },
+  );
 }

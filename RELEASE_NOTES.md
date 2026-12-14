@@ -1,26 +1,27 @@
-Sable 1.5.2
+Sable 1.5.3
 
-Library scrolling
-- Found and fixed the cause of the jumpy, stop-start scrolling: every tile in the view was being rebuilt on every frame of a scroll (since 1.4.0's cover grid). With small covers that took far longer than a frame. In a test library of 1,200 books, a frame now takes about a tenth of the time.
-- Scrolling lands on whole screen pixels, so covers no longer shimmer or "tear" as they move.
-- While the wheel is scrolling, tiles passing under the pointer don't light up one after another (as in a web browser). Moving the mouse brings the highlight back.
-- Titles are measured more cheaply, so new rows appear without a hitch.
+Scrolling
+- Rebuilt how the mouse wheel moves the library and lists. Before, each wheel notch moved most of the way in the first frame and then crept the rest, so a run of notches looked like "a bit, then a jump". Now the list speeds up smoothly from a stop, keeps its speed while you keep turning the wheel, and slows to a stop without going past.
+- It goes further per notch, and further still when you turn the wheel quickly.
+- Covers fade in without an extra animation, and the hover zoom no longer adds a shadow, so there's less to draw while scrolling.
+
+Updates
+- Settings → About shows which Sable you have, with "Check for updates".
+- A little after Sable starts (PC and phone), it checks GitHub. If there's a newer version, a bar at the bottom says so, with an Update button that opens the download page so you can install it yourself. × hides it until the next start.
 
 Library
-- Hovering over a book now grows its cover a touch everywhere (as in Continue reading), with a lighter tile and a thin outline in the accent gradient.
-- The sort menu says what it is: a sort icon and "Sort: …".
-- Buttons light up with an accent edge when you hover over them.
-- Text and search boxes are a little taller, so text has room, and the Edit details window is wider.
+- Hovering over any book in the library now zooms it a touch, the same as in Continue reading.
 
-Book and series pages
-- The lines between the columns are as long as the taller of the two columns beside them (so the one by the cover ends at the Read button when the next column is short), and a little lighter.
+History, Stats and Settings
+- These screens have margins at the left, right and top, and their content is centred (up to a comfortable width) on wide windows.
 
-History
-- Every other row is a slightly different shade, and there's a card view (Rows / Cards beside the search).
-- Continue has a button outline and lights up when hovered.
-- Clear history moved to Settings → Reset → Reading history.
+Window
+- The top bar is a little thinner, and the maximise button's icon is the same size as the others.
 
-Covers
-- Frame it: drag the picture to move it and use the mouse wheel (or pinch) to zoom in. No more buttons.
+Search
+- Typing in a search box can no longer trigger a one-key shortcut (such as hiding the side bar) as the box loses focus. Single-key shortcuts wait a moment after you've typed.
 
-PC: replace the `App` folder in `E:\Pictures\Sable\` with the new one. Phone: install `Sable-v1.5.2-android.apk` over the old one.
+Settings on each device
+- Reader settings (including each book's own settings) and Look settings are kept separately on the PC and on the phone. Sync only shares books, reading progress, history, tags, bookmarks and series details.
+
+PC: replace the `App` folder in `E:\Pictures\Sable\` with the new one. Phone: install `Sable-v1.5.3-android.apk` over the old one.

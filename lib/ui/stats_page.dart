@@ -184,8 +184,7 @@ class _StatsPageState extends State<StatsPage> {
         );
 
         const mn = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        return PageFrame(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

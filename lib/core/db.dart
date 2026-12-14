@@ -162,9 +162,8 @@ class Book {
 
   /// What a card shows as the main line.
   String get cardTitle => inSeries ? (displaySeries ?? displayTitle) : displayTitle;
-  String get cardSub => inSeries
-      ? [volumeText, if (edition.isNotEmpty) edition].where((x) => x.isNotEmpty).join(' · ')
-      : (displayAuthor ?? '');
+  String get cardSub =>
+      inSeries ? [volumeText, if (edition.isNotEmpty) edition].where((x) => x.isNotEmpty).join(' · ') : (displayAuthor ?? '');
 
   String get seriesKey => normKey(displaySeries ?? '');
 
@@ -200,58 +199,58 @@ class Book {
   }
 
   static Book fromRow(Row r) => Book(
-        id: r['id'] as int,
-        uid: r['uid'] as String,
-        path: r['path'] as String,
-        root: r['root'] as String,
-        relDir: r['rel_dir'] as String,
-        fileName: r['file_name'] as String,
-        size: r['size'] as int,
-        mtime: r['mtime'] as int,
-        fingerprint: r['fingerprint'] as String,
-        format: r['format'] as String,
-        kind: Kind.byName(r['kind'] as String?),
-        collection: (r['collection'] as int? ?? 0) == 1,
-        metaTitle: r['meta_title'] as String?,
-        metaAuthor: r['meta_author'] as String?,
-        metaSeries: r['meta_series'] as String?,
-        metaSeriesIndex: (r['meta_series_index'] as num?)?.toDouble(),
-        description: r['description'] as String?,
-        publisher: r['publisher'] as String?,
-        language: r['language'] as String?,
-        published: r['published'] as String?,
-        textBytes: r['text_bytes'] as int? ?? 0,
-        pages: r['pages'] as int? ?? 0,
-        title: r['title'] as String,
-        series: r['series'] as String?,
-        volume: (r['volume'] as num?)?.toDouble(),
-        subtitle: r['subtitle'] as String?,
-        edition: r['edition'] as String? ?? '',
-        userTitle: r['user_title'] as String?,
-        userAuthor: r['user_author'] as String?,
-        userSeries: r['user_series'] as String?,
-        userVolume: (r['user_volume'] as num?)?.toDouble(),
-        userKind: r['user_kind'] as String?,
-        userDescription: r['user_description'] as String?,
-        foundDescription: r['found_description'] as String?,
-        userCover: r['user_cover'] as String?,
-        coverPos: r['cover_pos'] as String?,
-        userGroup: r['user_group'] as String?,
-        preferred: (r['preferred'] as int? ?? 0) == 1,
-        outside: (r['outside'] as int? ?? 0) == 1,
-        addedAt: r['added_at'] as int,
-        missing: (r['missing'] as int? ?? 0) == 1,
-        rating: (r['rating'] as num?)?.toDouble() ?? 0,
-        favourite: (r['favourite'] as int? ?? 0) == 1,
-        position: r['position'] as String? ?? '',
-        progress: (r['progress'] as num?)?.toDouble() ?? 0,
-        lastReadAt: r['last_read_at'] as int? ?? 0,
-        firstCompletedAt: r['first_completed_at'] as int? ?? 0,
-        lastCompletedAt: r['last_completed_at'] as int? ?? 0,
-        readCount: r['read_count'] as int? ?? 0,
-        timeSpent: r['time_spent'] as int? ?? 0,
-        manualRead: (r['manual_read'] as int? ?? 0) == 1,
-      );
+    id: r['id'] as int,
+    uid: r['uid'] as String,
+    path: r['path'] as String,
+    root: r['root'] as String,
+    relDir: r['rel_dir'] as String,
+    fileName: r['file_name'] as String,
+    size: r['size'] as int,
+    mtime: r['mtime'] as int,
+    fingerprint: r['fingerprint'] as String,
+    format: r['format'] as String,
+    kind: Kind.byName(r['kind'] as String?),
+    collection: (r['collection'] as int? ?? 0) == 1,
+    metaTitle: r['meta_title'] as String?,
+    metaAuthor: r['meta_author'] as String?,
+    metaSeries: r['meta_series'] as String?,
+    metaSeriesIndex: (r['meta_series_index'] as num?)?.toDouble(),
+    description: r['description'] as String?,
+    publisher: r['publisher'] as String?,
+    language: r['language'] as String?,
+    published: r['published'] as String?,
+    textBytes: r['text_bytes'] as int? ?? 0,
+    pages: r['pages'] as int? ?? 0,
+    title: r['title'] as String,
+    series: r['series'] as String?,
+    volume: (r['volume'] as num?)?.toDouble(),
+    subtitle: r['subtitle'] as String?,
+    edition: r['edition'] as String? ?? '',
+    userTitle: r['user_title'] as String?,
+    userAuthor: r['user_author'] as String?,
+    userSeries: r['user_series'] as String?,
+    userVolume: (r['user_volume'] as num?)?.toDouble(),
+    userKind: r['user_kind'] as String?,
+    userDescription: r['user_description'] as String?,
+    foundDescription: r['found_description'] as String?,
+    userCover: r['user_cover'] as String?,
+    coverPos: r['cover_pos'] as String?,
+    userGroup: r['user_group'] as String?,
+    preferred: (r['preferred'] as int? ?? 0) == 1,
+    outside: (r['outside'] as int? ?? 0) == 1,
+    addedAt: r['added_at'] as int,
+    missing: (r['missing'] as int? ?? 0) == 1,
+    rating: (r['rating'] as num?)?.toDouble() ?? 0,
+    favourite: (r['favourite'] as int? ?? 0) == 1,
+    position: r['position'] as String? ?? '',
+    progress: (r['progress'] as num?)?.toDouble() ?? 0,
+    lastReadAt: r['last_read_at'] as int? ?? 0,
+    firstCompletedAt: r['first_completed_at'] as int? ?? 0,
+    lastCompletedAt: r['last_completed_at'] as int? ?? 0,
+    readCount: r['read_count'] as int? ?? 0,
+    timeSpent: r['time_spent'] as int? ?? 0,
+    manualRead: (r['manual_read'] as int? ?? 0) == 1,
+  );
 }
 
 /// Details for a series kept apart from its books (a description, a cover).
@@ -276,8 +275,18 @@ class ReadingSession {
   final int pagesRead;
   final bool completed;
   final String device;
-  ReadingSession(this.id, this.bookId, this.startedAt, this.endedAt, this.activeSeconds, this.fromPct, this.toPct,
-      this.pagesRead, this.completed, this.device);
+  ReadingSession(
+    this.id,
+    this.bookId,
+    this.startedAt,
+    this.endedAt,
+    this.activeSeconds,
+    this.fromPct,
+    this.toPct,
+    this.pagesRead,
+    this.completed,
+    this.device,
+  );
 }
 
 class Tag {
@@ -317,21 +326,22 @@ class Db {
     if (!recordChanges) return;
     final bu = bookId == null ? null : uidOf(bookId);
     if (bookId != null && bu == null) return;
-    raw.execute('INSERT INTO changes(uid,at,kind,book_uid,payload) VALUES(?,?,?,?,?)',
-        [newUid(), nowMs(), kind, bu, jsonEncode(payload)]);
+    raw.execute('INSERT INTO changes(uid,at,kind,book_uid,payload) VALUES(?,?,?,?,?)', [newUid(), nowMs(), kind, bu, jsonEncode(payload)]);
   }
 
   /// The outbox, oldest first.
   List<Map<String, Object?>> outbox() => raw
       .select('SELECT * FROM changes ORDER BY id')
-      .map((r) => {
-            'id': r['id'],
-            'uid': r['uid'],
-            'at': r['at'],
-            'kind': r['kind'],
-            'book': r['book_uid'],
-            'data': jsonDecode(r['payload'] as String? ?? '{}'),
-          })
+      .map(
+        (r) => {
+          'id': r['id'],
+          'uid': r['uid'],
+          'at': r['at'],
+          'kind': r['kind'],
+          'book': r['book_uid'],
+          'data': jsonDecode(r['payload'] as String? ?? '{}'),
+        },
+      )
       .toList();
 
   void clearOutbox(int upToId) => raw.execute('DELETE FROM changes WHERE id <= ?', [upToId]);
@@ -450,22 +460,22 @@ PRAGMA user_version = 3;
   // ---------- series details ----------
 
   Map<String, SeriesInfo> seriesInfo() => {
-        for (final r in raw.select('SELECT * FROM series_info'))
-          r['key'] as String: SeriesInfo(
-            r['key'] as String,
-            description: r['description'] as String?,
-            foundDescription: r['found_description'] as String?,
-            cover: r['cover'] as String?,
-            coverPos: r['cover_pos'] as String?,
-          ),
-      };
+    for (final r in raw.select('SELECT * FROM series_info'))
+      r['key'] as String: SeriesInfo(
+        r['key'] as String,
+        description: r['description'] as String?,
+        foundDescription: r['found_description'] as String?,
+        cover: r['cover'] as String?,
+        coverPos: r['cover_pos'] as String?,
+      ),
+  };
 
   void saveSeriesInfo(SeriesInfo i) => raw.execute(
-        '''INSERT INTO series_info(key, description, found_description, cover, cover_pos, updated_at) VALUES(?,?,?,?,?,?)
+    '''INSERT INTO series_info(key, description, found_description, cover, cover_pos, updated_at) VALUES(?,?,?,?,?,?)
         ON CONFLICT(key) DO UPDATE SET description=excluded.description, found_description=excluded.found_description,
         cover=excluded.cover, cover_pos=excluded.cover_pos, updated_at=excluded.updated_at''',
-        [i.key, i.description, i.foundDescription, i.cover, i.coverPos, nowSec()],
-      );
+    [i.key, i.description, i.foundDescription, i.cover, i.coverPos, nowSec()],
+  );
 
   /// Description, cover, group and preferred copy (set by hand or found online).
   void updateExtras(Book b) {
@@ -486,32 +496,83 @@ PRAGMA user_version = 3;
   }
 
   void insertBook(Book b) {
-    raw.execute('''INSERT INTO books(uid, path, root, rel_dir, file_name, size, mtime, fingerprint, format, kind,
+    raw.execute(
+      '''INSERT INTO books(uid, path, root, rel_dir, file_name, size, mtime, fingerprint, format, kind,
         collection, meta_title, meta_author, meta_series, meta_series_index, description, publisher, language,
         published, text_bytes, pages, title, series, volume, subtitle, edition, added_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''', [
-      b.uid, b.path, b.root, b.relDir, b.fileName, b.size, b.mtime, b.fingerprint, b.format, b.kind.name,
-      b.collection ? 1 : 0, b.metaTitle, b.metaAuthor, b.metaSeries, b.metaSeriesIndex, b.description,
-      b.publisher, b.language, b.published, b.textBytes, b.pages, b.title, b.series, b.volume, b.subtitle,
-      b.edition, b.addedAt,
-    ]);
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+      [
+        b.uid,
+        b.path,
+        b.root,
+        b.relDir,
+        b.fileName,
+        b.size,
+        b.mtime,
+        b.fingerprint,
+        b.format,
+        b.kind.name,
+        b.collection ? 1 : 0,
+        b.metaTitle,
+        b.metaAuthor,
+        b.metaSeries,
+        b.metaSeriesIndex,
+        b.description,
+        b.publisher,
+        b.language,
+        b.published,
+        b.textBytes,
+        b.pages,
+        b.title,
+        b.series,
+        b.volume,
+        b.subtitle,
+        b.edition,
+        b.addedAt,
+      ],
+    );
     b.id = raw.lastInsertRowId;
   }
 
   void updateFile(Book b) {
-    raw.execute('''UPDATE books SET path=?, root=?, rel_dir=?, file_name=?, size=?, mtime=?, fingerprint=?,
+    raw.execute(
+      '''UPDATE books SET path=?, root=?, rel_dir=?, file_name=?, size=?, mtime=?, fingerprint=?,
         format=?, kind=?, collection=?, meta_title=?, meta_author=?, meta_series=?, meta_series_index=?,
         description=?, publisher=?, language=?, published=?, text_bytes=?, pages=?, title=?, series=?, volume=?,
-        subtitle=?, edition=?, missing=? WHERE id=?''', [
-      b.path, b.root, b.relDir, b.fileName, b.size, b.mtime, b.fingerprint, b.format, b.kind.name,
-      b.collection ? 1 : 0, b.metaTitle, b.metaAuthor, b.metaSeries, b.metaSeriesIndex, b.description,
-      b.publisher, b.language, b.published, b.textBytes, b.pages, b.title, b.series, b.volume, b.subtitle,
-      b.edition, b.missing ? 1 : 0, b.id,
-    ]);
+        subtitle=?, edition=?, missing=? WHERE id=?''',
+      [
+        b.path,
+        b.root,
+        b.relDir,
+        b.fileName,
+        b.size,
+        b.mtime,
+        b.fingerprint,
+        b.format,
+        b.kind.name,
+        b.collection ? 1 : 0,
+        b.metaTitle,
+        b.metaAuthor,
+        b.metaSeries,
+        b.metaSeriesIndex,
+        b.description,
+        b.publisher,
+        b.language,
+        b.published,
+        b.textBytes,
+        b.pages,
+        b.title,
+        b.series,
+        b.volume,
+        b.subtitle,
+        b.edition,
+        b.missing ? 1 : 0,
+        b.id,
+      ],
+    );
   }
 
-  void setMissing(int id, bool missing) =>
-      raw.execute('UPDATE books SET missing=? WHERE id=?', [missing ? 1 : 0, id]);
+  void setMissing(int id, bool missing) => raw.execute('UPDATE books SET missing=? WHERE id=?', [missing ? 1 : 0, id]);
 
   void updateReading(Book b) {
     _op('state', b.id, {
@@ -522,12 +583,25 @@ PRAGMA user_version = 3;
       'last_read_at': b.lastReadAt,
       'manual_read': b.manualRead,
     });
-    raw.execute('''UPDATE books SET rating=?, favourite=?, position=?, progress=?, last_read_at=?,
+    raw.execute(
+      '''UPDATE books SET rating=?, favourite=?, position=?, progress=?, last_read_at=?,
       first_completed_at=?, last_completed_at=?, read_count=?, time_spent=?, manual_read=?, updated_at=?
-      WHERE id=?''', [
-      b.rating, b.favourite ? 1 : 0, b.position, b.progress, b.lastReadAt, b.firstCompletedAt,
-      b.lastCompletedAt, b.readCount, b.timeSpent, b.manualRead ? 1 : 0, nowSec(), b.id,
-    ]);
+      WHERE id=?''',
+      [
+        b.rating,
+        b.favourite ? 1 : 0,
+        b.position,
+        b.progress,
+        b.lastReadAt,
+        b.firstCompletedAt,
+        b.lastCompletedAt,
+        b.readCount,
+        b.timeSpent,
+        b.manualRead ? 1 : 0,
+        nowSec(),
+        b.id,
+      ],
+    );
   }
 
   void updateEdits(Book b) {
@@ -538,8 +612,11 @@ PRAGMA user_version = 3;
       'user_volume': b.userVolume,
       'user_kind': b.userKind,
     });
-    raw.execute('''UPDATE books SET user_title=?, user_author=?, user_series=?, user_volume=?, user_kind=?,
-      updated_at=? WHERE id=?''', [b.userTitle, b.userAuthor, b.userSeries, b.userVolume, b.userKind, nowSec(), b.id]);
+    raw.execute(
+      '''UPDATE books SET user_title=?, user_author=?, user_series=?, user_volume=?, user_kind=?,
+      updated_at=? WHERE id=?''',
+      [b.userTitle, b.userAuthor, b.userSeries, b.userVolume, b.userKind, nowSec(), b.id],
+    );
   }
 
   // ---------- reading records ----------
@@ -571,17 +648,17 @@ PRAGMA user_version = 3;
       'device': device,
     });
     raw.execute(
-        '''INSERT INTO sessions(uid,book_id,started_at,ended_at,active_seconds,from_pct,to_pct,pages_read,
+      '''INSERT INTO sessions(uid,book_id,started_at,ended_at,active_seconds,from_pct,to_pct,pages_read,
         completed,device,source) VALUES(?,?,?,?,?,?,?,?,?,?,?)''',
-        [uid, bookId, startedAt, endedAt, activeSeconds, fromPct, toPct, pagesRead, completed ? 1 : 0, device, source]);
+      [uid, bookId, startedAt, endedAt, activeSeconds, fromPct, toPct, pagesRead, completed ? 1 : 0, device, source],
+    );
   }
 
   void addCompletion(int bookId, int at, {bool manual = false, String? source}) {
     source ??= recordChanges ? 'phone' : 'pc';
     final uid = newUid();
     _op('completion', bookId, {'uid': uid, 'at': at, 'manual': manual});
-    raw.execute('INSERT INTO completions(uid,book_id,at,manual,source) VALUES(?,?,?,?,?)',
-        [uid, bookId, at, manual ? 1 : 0, source]);
+    raw.execute('INSERT INTO completions(uid,book_id,at,manual,source) VALUES(?,?,?,?,?)', [uid, bookId, at, manual ? 1 : 0, source]);
   }
 
   void removeManualCompletions(int bookId) {
@@ -602,7 +679,8 @@ PRAGMA user_version = 3;
     }
     return raw
         .select('SELECT * FROM sessions${where.isEmpty ? '' : ' WHERE ${where.join(' AND ')}'} ORDER BY started_at DESC', args)
-        .map((r) => ReadingSession(
+        .map(
+          (r) => ReadingSession(
             r['id'] as int,
             r['book_id'] as int,
             r['started_at'] as int,
@@ -612,13 +690,14 @@ PRAGMA user_version = 3;
             (r['to_pct'] as num?)?.toDouble() ?? 0,
             r['pages_read'] as int? ?? 0,
             (r['completed'] as int? ?? 0) == 1,
-            r['device'] as String? ?? 'PC'))
+            r['device'] as String? ?? 'PC',
+          ),
+        )
         .toList();
   }
 
   List<(int bookId, int at, bool manual)> completions({int? bookId}) => raw
-      .select('SELECT * FROM completions${bookId == null ? '' : ' WHERE book_id = ?'} ORDER BY at DESC',
-          [?bookId])
+      .select('SELECT * FROM completions${bookId == null ? '' : ' WHERE book_id = ?'} ORDER BY at DESC', [?bookId])
       .map((r) => (r['book_id'] as int, r['at'] as int, (r['manual'] as int? ?? 0) == 1))
       .toList();
 
@@ -670,7 +749,10 @@ PRAGMA user_version = 3;
 
   void addToTag(int tagId, Iterable<int> bookIds) {
     if (recordChanges) {
-      _op('tag_add', null, {'name': _tagName(tagId), 'books': [for (final id in bookIds) ?uidOf(id)]});
+      _op('tag_add', null, {
+        'name': _tagName(tagId),
+        'books': [for (final id in bookIds) ?uidOf(id)],
+      });
     }
     var pos = raw.select('SELECT COALESCE(MAX(position),0) AS n FROM book_tags WHERE tag_id=?', [tagId]).first['n'] as int;
     final st = raw.prepare('INSERT OR IGNORE INTO book_tags(tag_id,book_id,position) VALUES(?,?,?)');
@@ -682,7 +764,10 @@ PRAGMA user_version = 3;
 
   void removeFromTag(int tagId, Iterable<int> bookIds) {
     if (recordChanges) {
-      _op('tag_remove', null, {'name': _tagName(tagId), 'books': [for (final id in bookIds) ?uidOf(id)]});
+      _op('tag_remove', null, {
+        'name': _tagName(tagId),
+        'books': [for (final id in bookIds) ?uidOf(id)],
+      });
     }
     for (final id in bookIds) {
       raw.execute('DELETE FROM book_tags WHERE tag_id=? AND book_id=?', [tagId, id]);
@@ -693,15 +778,22 @@ PRAGMA user_version = 3;
 
   List<Bookmark> bookmarks(int bookId) => raw
       .select('SELECT * FROM bookmarks WHERE book_id=? ORDER BY pct', [bookId])
-      .map((r) => Bookmark(r['id'] as int, r['book_id'] as int, r['position'] as String, r['label'] as String,
-          (r['pct'] as num?)?.toDouble() ?? 0, r['at'] as int))
+      .map(
+        (r) => Bookmark(
+          r['id'] as int,
+          r['book_id'] as int,
+          r['position'] as String,
+          r['label'] as String,
+          (r['pct'] as num?)?.toDouble() ?? 0,
+          r['at'] as int,
+        ),
+      )
       .toList();
 
   void addBookmark(int bookId, String position, String label, double pct) {
     final uid = newUid(), at = nowSec();
     _op('bookmark_add', bookId, {'uid': uid, 'position': position, 'label': label, 'pct': pct, 'at': at});
-    raw.execute('INSERT INTO bookmarks(uid,book_id,position,label,pct,at) VALUES(?,?,?,?,?,?)',
-        [uid, bookId, position, label, pct, at]);
+    raw.execute('INSERT INTO bookmarks(uid,book_id,position,label,pct,at) VALUES(?,?,?,?,?,?)', [uid, bookId, position, label, pct, at]);
   }
 
   void deleteBookmark(int id) {
@@ -720,11 +812,7 @@ PRAGMA user_version = 3;
       final target = p.join(dir, 'library-$stamp.db');
       if (File(target).existsSync()) return;
       raw.execute("VACUUM INTO '${target.replaceAll("'", "''")}'");
-      final files = Directory(dir)
-          .listSync()
-          .whereType<File>()
-          .where((f) => p.basename(f.path).startsWith('library-'))
-          .toList()
+      final files = Directory(dir).listSync().whereType<File>().where((f) => p.basename(f.path).startsWith('library-')).toList()
         ..sort((a, b) => b.path.compareTo(a.path));
       for (final f in files.skip(7)) {
         f.deleteSync();
@@ -734,12 +822,14 @@ PRAGMA user_version = 3;
     }
   }
 
-  void resetLibrary() => raw.execute(
-      'DELETE FROM book_tags; DELETE FROM bookmarks; DELETE FROM sessions; DELETE FROM completions; DELETE FROM books;');
+  void resetLibrary() =>
+      raw.execute('DELETE FROM book_tags; DELETE FROM bookmarks; DELETE FROM sessions; DELETE FROM completions; DELETE FROM books;');
 
-  void resetHistory() => raw.execute('DELETE FROM sessions; DELETE FROM completions; '
-      "UPDATE books SET position='', progress=0, last_read_at=0, first_completed_at=0, last_completed_at=0, "
-      'read_count=0, time_spent=0, manual_read=0;');
+  void resetHistory() => raw.execute(
+    'DELETE FROM sessions; DELETE FROM completions; '
+    "UPDATE books SET position='', progress=0, last_read_at=0, first_completed_at=0, last_completed_at=0, "
+    'read_count=0, time_spent=0, manual_read=0;',
+  );
 
   void close() => raw.close();
 }

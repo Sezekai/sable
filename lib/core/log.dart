@@ -24,11 +24,7 @@ class AppLog extends ChangeNotifier {
     logDir = dir;
     try {
       final d = Directory(dir)..createSync(recursive: true);
-      final old = d
-          .listSync()
-          .whereType<File>()
-          .where((f) => p.basename(f.path).startsWith('run-'))
-          .toList()
+      final old = d.listSync().whereType<File>().where((f) => p.basename(f.path).startsWith('run-')).toList()
         ..sort((a, b) => b.path.compareTo(a.path));
       previousFile = old.isEmpty ? null : old.first.path;
       for (final f in old.skip(5)) {
@@ -36,11 +32,7 @@ class AppLog extends ChangeNotifier {
           f.deleteSync();
         } catch (_) {}
       }
-      final stamp = DateTime.now()
-          .toIso8601String()
-          .replaceAll(':', '-')
-          .split('.')
-          .first;
+      final stamp = DateTime.now().toIso8601String().replaceAll(':', '-').split('.').first;
       _file = File(p.join(dir, 'run-$stamp.txt')).openSync(mode: FileMode.append);
     } catch (_) {}
   }
@@ -91,8 +83,7 @@ class AppLog extends ChangeNotifier {
     if (logDir == null) return;
     try {
       final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-      File(p.join(logDir!, 'crash-$stamp.txt')).writeAsStringSync(
-          'What was happening: $what\n\n$error\n\n${st ?? ''}');
+      File(p.join(logDir!, 'crash-$stamp.txt')).writeAsStringSync('What was happening: $what\n\n$error\n\n${st ?? ''}');
     } catch (_) {}
   }
 

@@ -22,10 +22,13 @@ Uint8List makeSampleEpub({
   }
 
   add('mimetype', utf8.encode('application/epub+zip'), store: true);
-  add('META-INF/container.xml', utf8.encode('''<?xml version="1.0"?>
+  add(
+    'META-INF/container.xml',
+    utf8.encode('''<?xml version="1.0"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
   <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
-</container>'''));
+</container>'''),
+  );
   final cover = img.Image(width: 600, height: 900);
   img.fill(cover, color: img.ColorRgb8(30 + hue % 120, 40, 90 + hue % 100));
   img.drawRect(cover, x1: 30, y1: 30, x2: 569, y2: 869, color: img.ColorRgb8(230, 230, 240), thickness: 6);
@@ -36,19 +39,29 @@ Uint8List makeSampleEpub({
   for (var c = 1; c <= chapters; c++) {
     final body = StringBuffer('<h1>Chapter $c</h1>');
     for (var i = 0; i < paragraphs; i++) {
-      body.write('<p>This is paragraph ${i + 1} of chapter $c in $title. The night sky was full of stars, '
-          'and the road ran on past the hills toward a town nobody in the story had seen before.</p>');
+      body.write(
+        '<p>This is paragraph ${i + 1} of chapter $c in $title. The night sky was full of stars, '
+        'and the road ran on past the hills toward a town nobody in the story had seen before.</p>',
+      );
     }
-    add('OEBPS/ch$c.xhtml', utf8.encode('''<?xml version="1.0" encoding="utf-8"?>
-<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter $c</title></head><body>$body</body></html>'''));
+    add(
+      'OEBPS/ch$c.xhtml',
+      utf8.encode('''<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Chapter $c</title></head><body>$body</body></html>'''),
+    );
     items.writeln('<item id="ch$c" href="ch$c.xhtml" media-type="application/xhtml+xml"/>');
     spine.writeln('<itemref idref="ch$c"/>');
     nav.writeln('<li><a href="ch$c.xhtml">Chapter $c</a></li>');
   }
-  add('OEBPS/nav.xhtml', utf8.encode('''<?xml version="1.0" encoding="utf-8"?>
+  add(
+    'OEBPS/nav.xhtml',
+    utf8.encode('''<?xml version="1.0" encoding="utf-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>Contents</title></head>
-<body><nav epub:type="toc"><ol>$nav</ol></nav></body></html>'''));
-  add('OEBPS/content.opf', utf8.encode('''<?xml version="1.0" encoding="utf-8"?>
+<body><nav epub:type="toc"><ol>$nav</ol></nav></body></html>'''),
+  );
+  add(
+    'OEBPS/content.opf',
+    utf8.encode('''<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="id">sable-sample-$title</dc:identifier>
@@ -65,7 +78,8 @@ Uint8List makeSampleEpub({
     $items
   </manifest>
   <spine>$spine</spine>
-</package>'''));
+</package>'''),
+  );
   return Uint8List.fromList(ZipEncoder().encodeBytes(arc));
 }
 

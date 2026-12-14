@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,10 +61,46 @@ Future<void> runScrollBench(String folder) async {
   final build = timings.map((t) => t.buildDuration.inMicroseconds / 1000).toList()..sort();
   double pc(List<double> l, double q) => l.isEmpty ? 0 : l[(l.length * q).floor().clamp(0, l.length - 1)];
   final slow = build.where((b) => b > 8).length;
-  final msg = 'BENCH tile=${Settings.I.tileSize} books=${Library.I.books.length} frames=${timings.length} in ${sw.elapsedMilliseconds} ms '
+  final tc =
+      'tiles=${TileCost.tiles} tileBuild=${TileCost.build.elapsedMilliseconds}ms tileLayout=${TileCost.layout.elapsedMilliseconds}ms tilePaint=${TileCost.paint.elapsedMilliseconds}ms '
+      'frameBuildTotal=${build.fold<double>(0, (a, b) => a + b).round()}ms ';
+  final msg =
+      '$tc BENCH tile=${Settings.I.tileSize} books=${Library.I.books.length} frames=${timings.length} in ${sw.elapsedMilliseconds} ms '
       'build p50=${pc(build, .5).toStringAsFixed(2)} p90=${pc(build, .9).toStringAsFixed(2)} p99=${pc(build, .99).toStringAsFixed(2)} '
       'max=${build.isEmpty ? 0 : build.last.toStringAsFixed(2)} over8ms=$slow end=${pos.pixels.round()}';
   stdout.writeln(msg);
   AppLog.I.info(msg);
   exit(0);
+}
+
+/// Bench counters for the library's tiles (only used by the bench).
+class TileCost {
+  static bool on = Platform.environment['SABLE_BENCH'] != null;
+  static final build = Stopwatch(), layout = Stopwatch(), paint = Stopwatch();
+  static int tiles = 0;
+}
+
+/// Wraps a tile to time its layout and painting (bench only).
+class TimedTile extends SingleChildRenderObjectWidget {
+  const TimedTile({super.key, super.child});
+  @override
+  RenderObject createRenderObject(BuildContext context) => _TimedBox();
+}
+
+class _TimedBox extends RenderProxyBox {
+  @override
+  void performLayout() {
+    final was = TileCost.layout.isRunning;
+    if (!was) TileCost.layout.start();
+    super.performLayout();
+    if (!was) TileCost.layout.stop();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final was = TileCost.paint.isRunning;
+    if (!was) TileCost.paint.start();
+    super.paint(context, offset);
+    if (!was) TileCost.paint.stop();
+  }
 }

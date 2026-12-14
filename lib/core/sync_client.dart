@@ -77,17 +77,18 @@ class SyncClient extends ChangeNotifier {
   void _save() {
     try {
       writeStringSafelySync(
-          _file,
-          const JsonEncoder.withIndent('  ').convert({
-            'host': host,
-            'port': port,
-            'pcName': pcName,
-            'pcId': pcId,
-            'token': token,
-            'deviceName': deviceName,
-            'lastSyncAt': lastSyncAt,
-            'lastResult': lastResult,
-          }));
+        _file,
+        const JsonEncoder.withIndent('  ').convert({
+          'host': host,
+          'port': port,
+          'pcName': pcName,
+          'pcId': pcId,
+          'token': token,
+          'deviceName': deviceName,
+          'lastSyncAt': lastSyncAt,
+          'lastResult': lastResult,
+        }),
+      );
     } catch (_) {}
     notifyListeners();
   }
@@ -102,8 +103,14 @@ class SyncClient extends ChangeNotifier {
     ..connectionTimeout = timeout
     ..idleTimeout = const Duration(seconds: 10);
 
-  Future<(int, List<int>)> _request(String method, String path,
-      {Object? body, Duration timeout = const Duration(seconds: 6), String? toHost, int? toPort}) async {
+  Future<(int, List<int>)> _request(
+    String method,
+    String path, {
+    Object? body,
+    Duration timeout = const Duration(seconds: 6),
+    String? toHost,
+    int? toPort,
+  }) async {
     final c = _client(timeout: timeout);
     try {
       final req = await c.openUrl(method, Uri.parse('http://${toHost ?? host}:${toPort ?? port}$path'));
@@ -147,8 +154,12 @@ class SyncClient extends ChangeNotifier {
         try {
           final m = jsonDecode(utf8.decode(dg.data)) as Map;
           if (m['sable'] != true) return;
-          found[m['id'] as String? ?? dg.address.address] =
-              FoundPc(m['name'] as String? ?? 'PC', dg.address.address, m['port'] as int? ?? syncPort, m['id'] as String? ?? '');
+          found[m['id'] as String? ?? dg.address.address] = FoundPc(
+            m['name'] as String? ?? 'PC',
+            dg.address.address,
+            m['port'] as int? ?? syncPort,
+            m['id'] as String? ?? '',
+          );
         } catch (_) {}
       });
       final ask = utf8.encode(discoveryAsk);
@@ -168,8 +179,13 @@ class SyncClient extends ChangeNotifier {
 
   /// Pairs with the PC at [h] using the code shown on the PC.
   Future<void> pair(String h, int pt, String code, {String? device}) async {
-    final (st, body) = await _request('POST', '/pair',
-        body: {'code': code.trim(), 'device': device ?? deviceName}, toHost: h.trim(), toPort: pt);
+    final (st, body) = await _request(
+      'POST',
+      '/pair',
+      body: {'code': code.trim(), 'device': device ?? deviceName},
+      toHost: h.trim(),
+      toPort: pt,
+    );
     if (st != 200) throw SyncError(_errorOf(st, body));
     final m = _decode(body);
     host = h.trim();
@@ -225,13 +241,15 @@ class SyncClient extends ChangeNotifier {
     // Not while a book is open: it syncs as soon as the book is closed.
     if (quiet && Library.I.books.any((b) => b.reading)) return;
     final done = Completer<void>();
-    Jobs.I.add(Job(syncName, (job) async {
-      try {
-        return await _sync(job, quiet);
-      } finally {
-        if (!done.isCompleted) done.complete();
-      }
-    }));
+    Jobs.I.add(
+      Job(syncName, (job) async {
+        try {
+          return await _sync(job, quiet);
+        } finally {
+          if (!done.isCompleted) done.complete();
+        }
+      }),
+    );
     await done.future;
   }
 
@@ -256,8 +274,12 @@ class SyncClient extends ChangeNotifier {
       job.progress(1, detail: 'sending changes');
       final ops = Db.I.outbox();
       if (ops.isNotEmpty) {
-        final (st, body) = await _request('POST', '/api/sync',
-            body: {'device': deviceName, 'ops': ops}, timeout: const Duration(seconds: 20));
+        final (st, body) = await _request(
+          'POST',
+          '/api/sync',
+          body: {'device': deviceName, 'ops': ops},
+          timeout: const Duration(seconds: 20),
+        );
         if (st != 200) throw SyncError(_errorOf(st, body), unpaired: st == 401);
         Db.I.clearOutbox(ops.last['id'] as int);
       }
@@ -285,7 +307,8 @@ class SyncClient extends ChangeNotifier {
       lastSyncAt = nowSec();
       lastFailed = false;
       final n = Library.I.books.where(Library.I.visible).length;
-      lastResult = 'Synced with $pcName · ${ops.length} change${ops.length == 1 ? '' : 's'} sent · $n books'
+      lastResult =
+          'Synced with $pcName · ${ops.length} change${ops.length == 1 ? '' : 's'} sent · $n books'
           '${got > 0 ? ' · $got new covers' : ''}';
       _save();
       return lastResult;

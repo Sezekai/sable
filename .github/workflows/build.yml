@@ -121,8 +121,18 @@ jobs:
           $pkg = "package\Sable\App"
           New-Item -ItemType Directory -Force -Path $pkg | Out-Null
           Copy-Item -Recurse "build\windows\x64\runner\Release\*" $pkg
+          # Updates from inside the app and from Tether (app-standards/updates, kit 1).
+          Copy-Item "tools\updates\apply-update.ps1" $pkg
+          $info = [ordered]@{ schema = 1; id = "sable"; name = "Sable"; version = $v; repo = "Sezekai/sable"; exe = "Sable.exe";
+            quitArg = "--quit"; windowsAsset = "-windows.zip"; androidAsset = "-android.apk"; androidPackage = "com.sezekai.sable"; processNames = @() }
+          [IO.File]::WriteAllText((Join-Path $pkg "app-info.json"), ($info | ConvertTo-Json))
+          Get-Content (Join-Path $pkg "app-info.json")
           Compress-Archive -Path "package\Sable" -DestinationPath "Sable-v$v-windows.zip" -CompressionLevel Optimal
           Get-Item "Sable-v$v-windows.zip" | Format-Table Name, Length
+
+      - name: Test updating from inside the app, and --quit
+        shell: pwsh
+        run: ./tools/updates/test-update.ps1 -Package "package\Sable" -Zip "Sable-v${{ steps.ver.outputs.version }}-windows.zip" -Version "${{ steps.ver.outputs.version }}" -Exe "Sable.exe" -Prefix "SABLE"
 
       - name: Keep the Windows build
         shell: pwsh

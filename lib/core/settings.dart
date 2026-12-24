@@ -233,6 +233,9 @@ class Settings extends ChangeNotifier {
 
   Map<String, dynamic> windowState = {};
 
+  /// The version that last ran here, to say "Updated to …" once after an update.
+  String lastVersion = '';
+
   void load() {
     try {
       final f = File(AppPaths.I.settingsFile);
@@ -259,6 +262,7 @@ class Settings extends ChangeNotifier {
       showContinue = m['showContinue'] as bool? ?? true;
       presets = (m['presets'] as Map?)?.cast<String, String>() ?? {};
       windowState = (m['window'] as Map?)?.cast<String, dynamic>() ?? {};
+      lastVersion = m['lastVersion'] as String? ?? '';
     } catch (_) {}
   }
 
@@ -284,6 +288,7 @@ class Settings extends ChangeNotifier {
     'showContinue': showContinue,
     'presets': presets,
     'window': windowState,
+    'lastVersion': lastVersion,
   };
 
   /// Changes apply straight away; there's no Save button.

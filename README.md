@@ -12,7 +12,9 @@ There's a Windows app and an Android app. The phone keeps the whole library (cov
 
 EPUB and MOBI books are shown with Microsoft Edge WebView2, which comes with Windows 11. If it's ever missing, Sable says so and how to get it.
 
-**Updating:** replace the `App` folder with the new one. Your library, history, settings and covers are kept, because they live outside it. Sable checks for a newer release a few seconds after it starts (PC and phone) and shows a bar with an **Update** button that opens the download page; Settings → About shows your version and has **Check for updates**.
+**Updating:** press **Update**. A few seconds after Sable starts (and twice a day while it runs) it checks GitHub; when there's a newer version, a bar at the bottom and the status bar say so. **Update** shows the size and what's new, downloads with a progress bar (percentage, MB, speed, time elapsed and time left, and Stop), checks the download, then offers **Restart now** or **When I quit Sable**. Sable closes, the new version goes in place of the `App` folder, and Sable opens again. Your library, history, settings and covers aren't touched, because they live outside `App`; if anything goes wrong, the old version is put back and Sable says why. Settings → About shows your version and has **Check for updates**. [Tether](https://github.com/Sezekai/tether) can update Sable from the phone the same way (Sable's `App` folder has the `app-info.json` it looks for).
+
+By hand: replace the `App` folder with the new one.
 
 ### The phone app (Android)
 
@@ -20,7 +22,7 @@ EPUB and MOBI books are shown with Microsoft Edge WebView2, which comes with Win
 2. On the PC: Sable → Settings → Phone shows a 6-digit pairing code. The first time, Windows asks whether Sable can use the network: allow it for **private** networks (your home WiFi should be set as a private network).
 3. On the phone: Settings → Connection → Connect to your PC. It finds the PC on the same WiFi (or type the PC's address shown on the PC), then type the code.
 
-The phone then brings in the library, all reading records and every cover. **Updating:** install the new APK over the old one; everything on the phone is kept.
+The phone then brings in the library, all reading records and every cover. **Updating:** press **Update** (in the bar at start-up, or Settings → About). The APK downloads with the same progress display, then Android's installer opens: press Install. The first time, Android asks you to allow installing apps from Sable. Everything on the phone is kept. By hand: install the new APK over the old one.
 
 **What syncs:** where you are in each book, reading sessions, finished books and read marks, ratings, favourites, tags and bookmarks — both ways. Reader settings (and each book's own settings) and Look settings are not synced: the PC and the phone each keep their own. Sync happens when the app opens, when it comes back to the front, after closing a book and every 5 minutes, whenever the PC can be reached (Sable has to be open on the PC). Changes made away from home wait on the phone and go across at the next sync. If both sides changed the same thing, the latest change wins; reading sessions and finishes from both sides are all kept.
 
@@ -124,4 +126,5 @@ Press **K** in the app for the full list.
 - PDFs are drawn with [pdfrx](https://pub.dev/packages/pdfrx) (PDFium).
 - `flutter test` runs the unit tests (file-name parsing, reading books and ZIPs).
 - `Sable.exe --selftest` (CI runs it on the built app) makes sample books, scans them, opens an EPUB and a PDF, turns pages, reads to the end, and takes screenshots of each screen into the data folder's `logs\`. Use `SABLE_ROOT` and `SABLE_DATA` to point it at test folders.
-- GitHub Actions builds on every push to `main`: tests, build, self-test, then a release named after the version in `pubspec.yaml`. Raise the version for every release.
+- Updates follow [app-standards/updates](https://github.com/Sezekai/app-standards/blob/main/updates/UPDATES.md) (kit 1). `lib/core/app_updater.dart`, `tools/updates/apply-update.ps1` and `tools/updates/test-update.ps1` are the kit's files, copied unchanged (don't reformat them); Sable's screens for it are `lib/ui/update_ui.dart`, and the Android installer hand-off is in `MainActivity.kt`. The release workflow puts `apply-update.ps1` and `app-info.json` in `App\`. `Sable.exe --quit` closes a running copy properly (the same as closing the window) and opens nothing. `--selftest-update` / `--selftest-update-done` are the CI test's hooks (`SABLE_PRETEND_VERSION`, `SABLE_UPDATE_API`).
+- GitHub Actions builds on every push to `main`: tests, build, self-test, the update test (an old copy updates itself to this build, and `--quit` is checked), then a release named after the version in `pubspec.yaml`. Raise the version for every release.

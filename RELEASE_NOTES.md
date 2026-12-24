@@ -1,27 +1,19 @@
-Sable 1.5.3
+Sable 1.6.0
 
-Scrolling
-- Rebuilt how the mouse wheel moves the library and lists. Before, each wheel notch moved most of the way in the first frame and then crept the rest, so a run of notches looked like "a bit, then a jump". Now the list speeds up smoothly from a stop, keeps its speed while you keep turning the wheel, and slows to a stop without going past.
-- It goes further per notch, and further still when you turn the wheel quickly.
-- Covers fade in without an extra animation, and the hover zoom no longer adds a shadow, so there's less to draw while scrolling.
+**This is the last version you need to install by hand.** From now on, Sable updates itself.
 
-Updates
-- Settings → About shows which Sable you have, with "Check for updates".
-- A little after Sable starts (PC and phone), it checks GitHub. If there's a newer version, a bar at the bottom says so, with an Update button that opens the download page so you can install it yourself. × hides it until the next start.
+Updates from inside Sable (PC and phone)
+- A few seconds after Sable starts, and twice a day while it runs, it checks for a newer version. When there is one, a bar at the bottom says so (and, on the PC, "Update to X" in the status bar).
+- **Update** shows the new version, its size and what's new, then downloads it with the full progress display: a bar, percentage, MB done of MB total, speed, time elapsed and time left, and **Stop**. It's a job in the status bar too.
+- The download is checked (exact size, GitHub's SHA-256 fingerprint, every file unzips, and the new copy says the right version).
+- PC: **Restart now** or **When I quit Sable**. Sable closes, the new version goes in place of the `App` folder, and Sable opens again. Your library, history, settings and covers aren't touched. If anything goes wrong, the old version is put back and Sable tells you why the next time it opens.
+- Phone: the APK downloads, then Android's installer opens. The first time, Android asks you to allow installing apps from Sable.
+- After an update, Sable says "Updated to X".
+- Settings → About shows your version, **Check for updates** and **Update to X**.
+- Nothing is downloaded without asking, and there's no "Windows protected your PC" warning (that only comes with browser downloads).
 
-Library
-- Hovering over any book in the library now zooms it a touch, the same as in Continue reading.
+Tether
+- Tether can now update Sable from the phone: Sable's tile shows "Update: X", and Tether downloads it on the PC, closes Sable properly, swaps it in and reopens it. Sable also shows up in Tether's "Found on this PC" list.
+- `Sable.exe --quit` closes a running Sable properly (the book you're reading is saved first), and opens nothing if Sable isn't running.
 
-History, Stats and Settings
-- These screens have margins at the left, right and top, and their content is centred (up to a comfortable width) on wide windows.
-
-Window
-- The top bar is a little thinner, and the maximise button's icon is the same size as the others.
-
-Search
-- Typing in a search box can no longer trigger a one-key shortcut (such as hiding the side bar) as the box loses focus. Single-key shortcuts wait a moment after you've typed.
-
-Settings on each device
-- Reader settings (including each book's own settings) and Look settings are kept separately on the PC and on the phone. Sync only shares books, reading progress, history, tags, bookmarks and series details.
-
-PC: replace the `App` folder in `E:\Pictures\Sable\` with the new one. Phone: install `Sable-v1.5.3-android.apk` over the old one.
+PC: replace the `App` folder in `E:\Pictures\Sable\` with the new one. Phone: install `Sable-v1.6.0-android.apk` over the old one. After this, press Update instead.

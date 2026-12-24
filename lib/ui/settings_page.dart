@@ -16,11 +16,11 @@ import '../core/extras.dart';
 import '../core/file_assoc.dart';
 import '../core/platform.dart';
 import '../core/settings.dart';
-import '../core/updates.dart';
 import '../core/sync_server.dart';
 import 'look.dart';
 import 'phone.dart';
 import 'reader_page.dart';
+import 'update_ui.dart';
 import 'widgets.dart';
 
 /// The section open on the phone (Android's back closes it first).
@@ -420,35 +420,8 @@ class _SettingsPageState extends State<SettingsPage> {
                   ]),
                 _group(
                   'About',
-                  'Which Sable this is, and whether there\'s a newer one. Updates come from GitHub; Update opens the download page, and you install it yourself.',
-                  [
-                    ListenableBuilder(
-                      listenable: Updates.I,
-                      builder: (context, _) {
-                        final u = Updates.I;
-                        final status = u.checking
-                            ? 'Checking…'
-                            : u.problem != null
-                            ? u.problem!
-                            : u.available
-                            ? 'Sable ${u.latest} is available.'
-                            : u.latest != null
-                            ? 'This is the newest version.'
-                            : '';
-                        return Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text('Sable $appVersion', style: ts(w: FontWeight.w700, size: 14)),
-                            Btn('Check for updates', icon: Icons.refresh, dense: true, onTap: u.checking ? null : u.check),
-                            if (u.available) Btn.primary('Update to ${u.latest}', icon: Icons.open_in_new, dense: true, onTap: u.openPage),
-                            if (status.isNotEmpty) Text(status, style: ts(c: u.problem != null ? tk.danger : tk.faint, size: 12)),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
+                  'Which Sable this is. Update downloads a newer version from GitHub, checks it and puts it in place; your library, history and settings aren\'t touched.',
+                  [const UpdateBox()],
                 ),
                 _group('Reset', 'Each part asks first and says exactly what is cleared. Your files are never deleted.', [
                   Wrap(

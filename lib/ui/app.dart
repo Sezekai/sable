@@ -18,6 +18,7 @@ import 'look.dart';
 import 'phone.dart';
 import 'settings_page.dart';
 import 'stats_page.dart';
+import 'update_ui.dart';
 import 'widgets.dart';
 
 enum PageId { library, history, stats, downloads, settings }
@@ -690,6 +691,7 @@ class StatusBar extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ),
+      const UpdateChip(),
       _libCount(),
       const SizedBox(width: 10),
       Btn.ghost('Log', icon: Icons.receipt_long_outlined, dense: true, onTap: () => Nav.I.toggle('log')),

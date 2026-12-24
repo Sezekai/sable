@@ -18,6 +18,7 @@ import 'library_page.dart';
 import 'look.dart';
 import 'settings_page.dart';
 import 'stats_page.dart';
+import 'update_ui.dart';
 import 'widgets.dart';
 
 // =====================================================================

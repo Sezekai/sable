@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/platform.dart';
-import '../core/updates.dart';
 
 import 'look.dart';
 
@@ -1380,44 +1379,4 @@ class _HoverZoomState extends State<HoverZoom> {
       child: widget.child,
     );
   }
-}
-
-/// "A new Sable is out": shown at the bottom once an update is found, with a
-/// button that opens its download page. Closed with ×, until the next start.
-class UpdateBanner extends StatelessWidget {
-  const UpdateBanner({super.key});
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Updates.I,
-    builder: (context, _) {
-      final u = Updates.I;
-      if (!u.available || u.dismissed) return const SizedBox.shrink();
-      return Container(
-        margin: EdgeInsets.fromLTRB(isPhone ? 8 : 12, 0, isPhone ? 8 : 12, 6),
-        padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
-        decoration: BoxDecoration(
-          color: tk.raised,
-          borderRadius: BorderRadius.circular(lk.rPanel),
-          border: Border.all(color: lk.acc.withValues(alpha: 0.6)),
-        ),
-        child: Row(
-          children: [
-            GradIcon(Icons.system_update_alt, size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Sable ${u.latest} is out (you have $appVersion).',
-                style: ts(w: FontWeight.w600),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Btn.primary('Update', icon: Icons.open_in_new, dense: true, onTap: u.openPage),
-            const SizedBox(width: 4),
-            IconBtn(Icons.close, tooltip: 'Not now', onTap: u.dismiss),
-          ],
-        ),
-      );
-    },
-  );
 }

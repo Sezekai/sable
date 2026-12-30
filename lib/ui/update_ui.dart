@@ -1,4 +1,4 @@
-// Sable's update screens (app-standards/updates, kit 1.2), built from Docket's
+// Sable's update screens (app-standards/updates, kit 1.3), built from Docket's
 // example with Sable's own widgets: ask with the size and what's new →
 // download with the full progress display and Stop → "Restart now" /
 // "When I quit" (PC) or "Install" (phone) → "Updated to …" after the restart.
@@ -7,10 +7,8 @@
 // unchanged.
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_updater.dart';
@@ -197,20 +195,11 @@ Future<void> finishUpdate() async {
   }
 }
 
-/// Bumped when the update is made ready again after a failed install, so the
-/// update screens show "Restart to update" / "Install" again.
-final ValueNotifier<int> updateRetry = ValueNotifier(0);
-
-/// An install that didn't start: shows why, and leaves the downloaded update
-/// ready to try again. (The kit marks it failed; nothing was changed, and the
-/// checked files are still there, so it's put back to ready.)
+/// An install that didn't start: shows why. The kit keeps the downloaded
+/// update ready to try again while its files are still there (kit 1.3).
 Future<void> _installFailed() async {
   final why = _u.error ?? 'The update couldn\'t be started.';
-  final staged = isPhone || Directory(p.join(_u.workFolder, 'App')).existsSync();
-  if (staged && _u.phase != UpdatePhase.ready) {
-    _u.phase = UpdatePhase.ready;
-    updateRetry.value++;
-  }
+  final staged = _u.ready;
   final ctx = navKey.currentContext;
   if (ctx == null || !ctx.mounted) {
     toast(why, ToastKind.error);
@@ -271,7 +260,7 @@ class UpdateBox extends StatelessWidget {
   const UpdateBox({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_u, updateQueued, updateRetry]),
+    listenable: Listenable.merge([_u, updateQueued]),
     builder: (_, _) {
       final u = _u;
       final r = u.latest;
@@ -355,7 +344,7 @@ class UpdateChip extends StatelessWidget {
   const UpdateChip({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_u, updateRetry]),
+    listenable: _u,
     builder: (_, _) {
       if (!_u.available || _u.busy) return const SizedBox.shrink();
       final v = _u.latest!.version;
@@ -393,7 +382,7 @@ class UpdateBanner extends StatelessWidget {
   const UpdateBanner({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_u, bannerClosed, updateQueued, updateRetry]),
+    listenable: Listenable.merge([_u, bannerClosed, updateQueued]),
     builder: (context, _) {
       final u = _u;
       final downloading = _downloading;

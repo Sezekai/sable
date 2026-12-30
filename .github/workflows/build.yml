@@ -121,7 +121,7 @@ jobs:
           $pkg = "package\Sable\App"
           New-Item -ItemType Directory -Force -Path $pkg | Out-Null
           Copy-Item -Recurse "build\windows\x64\runner\Release\*" $pkg
-          # Updates from inside the app and from Tether (app-standards/updates, kit 1.2).
+          # Updates from inside the app and from Tether (app-standards/updates, kit 1.3).
           Copy-Item "tools\updates\apply-update.ps1" $pkg
           $info = [ordered]@{ schema = 1; id = "sable"; name = "Sable"; version = $v; repo = "Sezekai/sable"; exe = "Sable.exe";
             quitArg = "--quit"; windowsAsset = "-windows.zip"; androidAsset = "-android.apk"; androidPackage = "com.sezekai.sable"; processNames = @() }

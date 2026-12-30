@@ -1,6 +1,6 @@
 // app_updater.dart: updates the app from inside it, on Windows and Android.
 //
-// Shared by Sezekai's Flutter apps (copied from app-standards/updates, kit 1.1).
+// Shared by Sezekai's Flutter apps (copied from app-standards/updates, kit 1.3).
 // Keep this file the same in every app; anything app-specific goes in the
 // UpdateConfig passed to AppUpdater.setUp.
 //
@@ -318,6 +318,22 @@ class AppUpdater extends ChangeNotifier {
     return false;
   }
 
+  /// An install that couldn't start: the message is in [error], and the download
+  /// stays [ready], so it can be tried again without downloading it a second
+  /// time. If its files are gone, it counts as failed and is downloaded again.
+  bool _installFailed(String message) {
+    _fail(message);
+    final app = p.join(workFolder, 'App');
+    final there = Platform.isAndroid
+        ? _readyFile != null && File(_readyFile!).existsSync()
+        : File(p.join(app, exeName)).existsSync() && File(p.join(app, 'apply-update.ps1')).existsSync();
+    if (there) {
+      phase = UpdatePhase.ready;
+      notifyListeners();
+    }
+    return false;
+  }
+
   void _tick(int done, void Function(int, int)? onProgress) {
     received = done;
     final now = DateTime.now();
@@ -440,7 +456,8 @@ class AppUpdater extends ChangeNotifier {
   // -------------------------------------------------------------- install
   /// Windows: starts the swap and returns; the app must then quit (normally,
   /// so it saves everything) straight away. [restart]: start the new version
-  /// afterwards. Android: opens the installer.
+  /// afterwards. Android: opens the installer. False when it didn't start: show
+  /// [error] and stay open; the update is still [ready] to try again.
   Future<bool> install({bool restart = true, String restartArgs = ''}) async {
     if (!ready) return false;
     error = null;
@@ -475,7 +492,7 @@ class AppUpdater extends ChangeNotifier {
       _log('Installing ${cfg.appName} $_readyVersion: ${cfg.appName} closes now${restart ? ' and opens again' : ''}.');
       return true;
     } catch (e) {
-      return _fail('The update couldn\'t be started: ${_plain(e)}. Nothing was changed.');
+      return _installFailed('The update couldn\'t be started: ${_plain(e)}. Nothing was changed.');
     }
   }
 
@@ -493,7 +510,7 @@ class AppUpdater extends ChangeNotifier {
       await _ch.invokeMethod('install', {'path': file});
       return true;
     } catch (e) {
-      return _fail('Android\'s installer couldn\'t be opened: ${_plain(e)}');
+      return _installFailed('Android\'s installer couldn\'t be opened: ${_plain(e)}');
     }
   }
 

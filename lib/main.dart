@@ -408,10 +408,19 @@ class _WindowKeeper with WindowListener {
     } catch (_) {}
     Jobs.I.stop();
     // "When I quit Sable": the downloaded update goes in place now.
-    if (installOnQuit && AppUpdater.I.ready) {
+    // If it can't start, Sable still closes and the error goes in the log.
+    if (installOnQuit) {
       try {
-        await AppUpdater.I.install(restart: false);
-      } catch (_) {}
+        if (!AppUpdater.I.ready) {
+          AppLog.I.warn(
+            'The update wasn\'t installed on quitting: it\'s no longer ready (${AppUpdater.I.error ?? AppUpdater.I.phase.name}).',
+          );
+        } else if (!await AppUpdater.I.install(restart: false)) {
+          AppLog.I.warn('The update wasn\'t installed on quitting: ${AppUpdater.I.error ?? 'it couldn\'t be started'}.');
+        }
+      } catch (e) {
+        AppLog.I.warn('The update wasn\'t installed on quitting: $e');
+      }
     }
     try {
       await SyncServer.I.stop();

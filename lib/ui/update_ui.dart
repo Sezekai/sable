@@ -1,4 +1,4 @@
-// Sable's update screens (app-standards/updates, kit 1), built from Docket's
+// Sable's update screens (app-standards/updates, kit 1.2), built from Docket's
 // example with Sable's own widgets: ask with the size and what's new →
 // download with the full progress display and Stop → "Restart now" /
 // "When I quit" (PC) or "Install" (phone) → "Updated to …" after the restart.
@@ -7,8 +7,10 @@
 // unchanged.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_updater.dart';
@@ -159,7 +161,8 @@ Future<void> finishUpdate() async {
   if (ctx == null || !_u.ready) return;
   final v = _u.latest!.version;
   if (isPhone) {
-    await _u.install();
+    // Android's installer opens; if it can't, say why (the APK stays, ready to try again).
+    if (!await _u.install()) await _installFailed();
     return;
   }
   final now = await showDialog<bool>(
@@ -180,11 +183,46 @@ Future<void> finishUpdate() async {
     ),
   );
   if (now == true) {
-    if (await _u.install(restart: true)) quitSable?.call();
+    // Quit only once the install has started (UPDATES.md "Quit only if the install
+    // started"): closing then stops running jobs and saves everything. If it didn't
+    // start, Sable and its jobs keep running and the update stays ready.
+    if (await _u.install(restart: true)) {
+      quitSable?.call();
+    } else {
+      await _installFailed();
+    }
   } else if (now == false) {
     installOnQuit = true;
     toast('Sable $v goes in when you close Sable.', ToastKind.info);
   }
+}
+
+/// Bumped when the update is made ready again after a failed install, so the
+/// update screens show "Restart to update" / "Install" again.
+final ValueNotifier<int> updateRetry = ValueNotifier(0);
+
+/// An install that didn't start: shows why, and leaves the downloaded update
+/// ready to try again. (The kit marks it failed; nothing was changed, and the
+/// checked files are still there, so it's put back to ready.)
+Future<void> _installFailed() async {
+  final why = _u.error ?? 'The update couldn\'t be started.';
+  final staged = isPhone || Directory(p.join(_u.workFolder, 'App')).existsSync();
+  if (staged && _u.phase != UpdatePhase.ready) {
+    _u.phase = UpdatePhase.ready;
+    updateRetry.value++;
+  }
+  final ctx = navKey.currentContext;
+  if (ctx == null || !ctx.mounted) {
+    toast(why, ToastKind.error);
+    return;
+  }
+  final open = await confirm(
+    ctx,
+    isPhone ? 'The installer didn\'t open' : 'The update didn\'t start',
+    '$why\n\n${staged ? (isPhone ? 'The update is still downloaded: press Install to try again.' : 'Sable is still running, and the update is still downloaded: press Restart to update to try again.') : 'Press Update to download it again.'}',
+    confirmLabel: 'Open the download page',
+  );
+  if (open) openReleasePage();
 }
 
 /// The bar, percentage, MB done of MB total, speed, time elapsed and time left.
@@ -233,7 +271,7 @@ class UpdateBox extends StatelessWidget {
   const UpdateBox({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_u, updateQueued]),
+    listenable: Listenable.merge([_u, updateQueued, updateRetry]),
     builder: (_, _) {
       final u = _u;
       final r = u.latest;
@@ -317,7 +355,7 @@ class UpdateChip extends StatelessWidget {
   const UpdateChip({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _u,
+    listenable: Listenable.merge([_u, updateRetry]),
     builder: (_, _) {
       if (!_u.available || _u.busy) return const SizedBox.shrink();
       final v = _u.latest!.version;
@@ -355,7 +393,7 @@ class UpdateBanner extends StatelessWidget {
   const UpdateBanner({super.key});
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_u, bannerClosed, updateQueued]),
+    listenable: Listenable.merge([_u, bannerClosed, updateQueued, updateRetry]),
     builder: (context, _) {
       final u = _u;
       final downloading = _downloading;

@@ -1,19 +1,10 @@
-Sable 1.6.0
+Sable 1.6.1
 
-**This is the last version you need to install by hand.** From now on, Sable updates itself.
+Updates (app-standards update kit 1.2)
+- **Restart now** only closes Sable once the update has actually started. If it can't start, Sable stays open (with whatever it was doing still running), shows why, and keeps the download ready: press Restart to update to try again.
+- **When I quit Sable**: if the update can't be put in place on the way out, the reason is written to the log.
+- Phone: if Android's installer can't open, Sable now says why, and Install tries again without downloading again.
+- A newer version is only offered once its file for this device is on GitHub (an update that can't be downloaded yet isn't shown).
+- The tidy-up a minute after start-up leaves an update that's downloading or waiting to be installed alone.
 
-Updates from inside Sable (PC and phone)
-- A few seconds after Sable starts, and twice a day while it runs, it checks for a newer version. When there is one, a bar at the bottom says so (and, on the PC, "Update to X" in the status bar).
-- **Update** shows the new version, its size and what's new, then downloads it with the full progress display: a bar, percentage, MB done of MB total, speed, time elapsed and time left, and **Stop**. It's a job in the status bar too.
-- The download is checked (exact size, GitHub's SHA-256 fingerprint, every file unzips, and the new copy says the right version).
-- PC: **Restart now** or **When I quit Sable**. Sable closes, the new version goes in place of the `App` folder, and Sable opens again. Your library, history, settings and covers aren't touched. If anything goes wrong, the old version is put back and Sable tells you why the next time it opens.
-- Phone: the APK downloads, then Android's installer opens. The first time, Android asks you to allow installing apps from Sable.
-- After an update, Sable says "Updated to X".
-- Settings → About shows your version, **Check for updates** and **Update to X**.
-- Nothing is downloaded without asking, and there's no "Windows protected your PC" warning (that only comes with browser downloads).
-
-Tether
-- Tether can now update Sable from the phone: Sable's tile shows "Update: X", and Tether downloads it on the PC, closes Sable properly, swaps it in and reopens it. Sable also shows up in Tether's "Found on this PC" list.
-- `Sable.exe --quit` closes a running Sable properly (the book you're reading is saved first), and opens nothing if Sable isn't running.
-
-PC: replace the `App` folder in `E:\Pictures\Sable\` with the new one. Phone: install `Sable-v1.6.0-android.apk` over the old one. After this, press Update instead.
+PC and phone: press Update (or install the files below by hand).
